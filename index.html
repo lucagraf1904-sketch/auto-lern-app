@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Auto-Lern-App</title>
-<meta name="claude:search" content="Lern-Quiz zur Fahrzeugtechnik eines Autos, hier Audi A6 C7 mit 3.0 TDI Biturbo. Man wählt Motor- und Getriebevariante und eine Schwierigkeitsstufe und beantwortet Fragen zu Abläufen, Ursache und Wirkung, Fehlersuche, Bauteilen und Grenzwerten. Jede Frage zeigt ihre Quelle und ob sie belegt oder unsicher ist. Eine Abdeckungsliste zeigt den Lernfortschritt je Fahrzeugsystem.">
+<meta name="claude:search" content="Lern-Quiz zur Fahrzeugtechnik eines Autos, hier Audi A6 C7 mit 3.0 TDI Biturbo. Man wählt Motor- und Getriebevariante und eine Schwierigkeitsstufe und beantwortet Fragen zu Abläufen, Ursache und Wirkung, Fehlersuche, Bauteilen und Grenzwerten. Jede Frage zeigt ihre Quelle und ob sie belegt oder unsicher ist; ein Button öffnet eine ausführliche Erklärung. Eine Abdeckungsliste zeigt den Lernfortschritt je Fahrzeugsystem.">
 <meta name="theme-color" content="#141517">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -67,6 +67,14 @@ select,input{font:inherit;font-size:16px;width:100%;min-height:44px;padding:8px 
 .src a{color:inherit}
 .meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--mute)}
 .empty{color:var(--mute);padding:8px 0}
+.ov{position:fixed;inset:0;background:rgb(0 0 0/.55);display:flex;align-items:flex-end;justify-content:center;z-index:10;padding:12px}
+.ov[hidden]{display:none}
+.dlg{background:var(--panel);color:var(--ink);border-radius:14px;max-width:720px;width:100%;max-height:88vh;overflow:auto;padding:20px;border:1px solid var(--line)}
+@media(min-width:700px){.ov{align-items:center}}
+.dlg h3{font-size:20px;margin:0 0 10px;line-height:1.2}
+.sol{padding:10px 12px;border-left:4px solid var(--acc);background:var(--bg);border-radius:6px;margin:0 0 14px}
+.part{margin:0 0 12px}
+.part .badge{margin-right:6px}
 @media (prefers-reduced-motion:reduce){.scale .ptr{transition:none}}
 @media(max-width:600px){.q{font-size:18px}.read{font-size:32px}}
 </style>
@@ -130,6 +138,7 @@ select,input{font:inherit;font-size:16px;width:100%;min-height:44px;padding:8px 
   </section>
 </main>
 
+<div class="ov" id="ov" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgt"><div id="dlgc"></div><div class="row" style="margin-top:8px"><button class="btn pri" id="dlgclose">Verstanden</button></div></div></div>
 <script src="data/audi-a6-c7.js"></script>
 <script>
 {
@@ -234,7 +243,30 @@ function drawQ(){
   }
   box.innerHTML=`<div class="meta"><span>${esc(q.kind)}</span><span>·</span><span>${LV[q.level]}</span><span class="badge ${q.status==='belegt'?'b-ok':'b-un'}">${q.status}</span></div>
   <p class="q">${esc(q.q)}</p><div id="ans">${body}</div>
-  <div class="row" style="margin-top:14px"><button class="btn pri" id="check">Prüfen</button><button class="btn" id="skip">Überspringen</button></div><div id="fb"></div>`;
+  <div class="row" style="margin-top:14px"><button class="btn pri" id="check">Prüfen</button><button class="btn" id="idk">Weiß ich nicht – erklären</button><button class="btn" id="skip">Überspringen</button></div><div id="fb"></div>`;
+}
+function solText(q){
+  if(q.type==='mc')return q.options[q.answer];
+  if(q.type==='number')return `${String(q.answer).replace('.',',')} ${q.unit}`;
+  if(q.type==='order')return q.items.map((t,i)=>`${i+1}. ${t}`).join(' → ');
+  if(q.type==='match')return q.pairs.map(p=>`${p[0]} = ${p[1]}`).join(' · ');
+  return '';
+}
+function explain(q){
+  const t=(V.topics||{})[q.topic],src=V.sources[(t&&t.src)||q.src]||{};
+  const bd=st=>`<span class="badge ${st==='belegt'?'b-ok':'b-un'}">${esc(st)}</span>`;
+  let h=`<h3 id="dlgt">${esc(t?t.title:'Erklärung')}</h3><div class="sol"><b>Lösung:</b> ${esc(solText(q))}<br>${esc(q.explain)} ${bd(q.status)}</div>`;
+  if(t)h+=t.parts.map(p=>`<p class="part">${bd(p.status)}${esc(p.text)}</p>`).join('');
+  h+=`<p class="src">Quelle: <a href="${esc(src.url||'#')}" target="_blank" rel="noopener">${esc(src.title||'')}</a>, S. ${esc(t?t.page:q.page)}</p>`;
+  $('#dlgc').innerHTML=h;$('#ov').hidden=false;$('#dlgclose').focus();
+}
+function closeDlg(){$('#ov').hidden=true;const b=$('#check');if(b)b.focus()}
+function idk(){
+  const q=cur;if(!q)return;
+  if(!answered){answered=true;const st=S.stats[q.id]||{ok:0,bad:0};st.bad++;st.last=false;S.stats[q.id]=st;save();
+    $('#fb').innerHTML=`<div class="fb no"><b>Als „nicht gewusst“ gezählt.</b> Die Frage kommt wieder, wenn „nur noch nicht gekonnte“ aktiv ist.</div>`;
+    $('#check').textContent='Weiter';$('#idk').textContent='Erklärung nochmal';$('#skip').hidden=true}
+  explain(q);
 }
 function check(){
   if(answered){next();return}
@@ -250,7 +282,7 @@ function check(){
   const src=V.sources[q.src]||{};
   $('#fb').innerHTML=`<div class="fb${ok?'':' no'}"><b>${ok?'Richtig.':'Nicht richtig.'}</b> ${ok?'':`Lösung: ${esc(sol)}. `}${esc(q.explain)}
   <div class="src">Quelle: <a href="${esc(src.url||'#')}" target="_blank" rel="noopener">${esc(src.title||q.src)}</a>, S. ${esc(q.page)} · <span class="badge ${q.status==='belegt'?'b-ok':'b-un'}">${q.status}</span></div></div>`;
-  $('#check').textContent='Weiter';
+  $('#check').textContent='Weiter';$('#idk').textContent='Ausführliche Erklärung';$('#skip').hidden=true;
 }
 
 function show(v){
@@ -278,11 +310,15 @@ if(V){
     const b=e.target.closest('button');if(!b)return;
     if(b.id==='check')return check();
     if(b.id==='skip')return next();
+    if(b.id==='idk')return idk();
     if(answered)return;
     if(b.dataset.i!==undefined){sel=+b.dataset.i;document.querySelectorAll('#ans .opt').forEach(x=>x.classList.toggle('sel',x===b))}
     if(b.dataset.o!==undefined){const i=+b.dataset.o,p=sel.indexOf(i);if(p>=0)sel.splice(p,1);else sel.push(i);const keep=$('#fb').innerHTML;drawQ();$('#fb').innerHTML=keep}
   });
   $('#qbox').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='num')check()});
+  $('#dlgclose').addEventListener('click',closeDlg);
+  $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeDlg()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden)closeDlg()});
   let armed=false;
   $('#reset').addEventListener('click',()=>{
     if(!armed){armed=true;$('#resetnote').textContent='Nochmal tippen, um wirklich alle Ergebnisse zu löschen.';return}
