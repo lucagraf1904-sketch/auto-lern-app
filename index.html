@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auto-Lern-App</title>
+<meta name="claude:search" content="Lern-Quiz zur Fahrzeugtechnik eines Autos, hier Audi A6 C7 mit 3.0 TDI Biturbo. Man wählt Motor- und Getriebevariante und eine Schwierigkeitsstufe und beantwortet Fragen zu Abläufen, Ursache und Wirkung, Fehlersuche, Bauteilen und Grenzwerten. Jede Frage zeigt ihre Quelle und ob sie belegt oder unsicher ist. Eine Abdeckungsliste zeigt den Lernfortschritt je Fahrzeugsystem.">
+<meta name="theme-color" content="#141517">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sachlich, werkstattnah, wie ein gutes Messgerät
+   IDEA: Prüfstand-Anzeige: Skala, Zeiger, klare Ablesewerte
+   PICTURE: das Quiz selbst; oben eine Drehzahl-Skala als Gesamtfortschritt
+   COLOUR and TYPE: Aluminium, Schwarz, Signal-Orange; Geist 500/700
+   LAYOUT: eine ruhige Spalte, Reiter oben, Karten nur wo nötig */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--panel:light-dark(#f7f7f8,#1d1f22);--ink:light-dark(#111214,#ecedef);--mute:light-dark(#5b5f66,#a0a4ab);--line:light-dark(#c9ccd1,#33363b);--acc:#ff4f00;--ok:light-dark(#1a7f37,#4cc26a);--bad:light-dark(#c62828,#ff6b6b);--warn:light-dark(#8a5a00,#f2b544)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+header{padding:20px max(5vw,16px) 8px;max-width:820px;margin:auto}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.05;margin:0 0 4px;font-weight:700;text-wrap:balance}
+h2{font-size:20px;margin:0 0 10px}
+.sub{color:var(--mute);margin:0}
+main{max-width:820px;margin:auto;padding:0 max(5vw,16px) 48px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 18px}
+nav button,.btn{font:inherit;font-weight:500;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+nav button[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+label{display:block;font-weight:500;margin:12px 0 6px}
+select,input{font:inherit;font-size:16px;width:100%;min-height:44px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.seg button{font:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc);font-weight:700}
+.note{font-size:14px;color:var(--mute);margin:8px 0 0}
+.scale{position:relative;height:56px;margin:8px 0 4px}
+.scale .track{position:absolute;left:0;right:0;bottom:14px;height:2px;background:var(--ink)}
+.scale .tick{position:absolute;bottom:14px;width:1px;background:var(--ink)}
+.scale .ptr{position:absolute;bottom:8px;width:3px;height:40px;background:var(--acc);transition:left .6s}
+.scale .lab{position:absolute;bottom:-6px;font-size:13px;color:var(--mute);transform:translateX(-50%)}
+.read{font-size:40px;font-weight:700;line-height:1}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sys{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-top:1px solid var(--line)}
+.sys:first-child{border-top:0}
+.bar{grid-column:1/-1;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc)}
+.grp{font-size:13px;color:var(--mute);margin:18px 0 0;font-weight:500}
+.cnt{font-size:14px;color:var(--mute);white-space:nowrap;text-align:right}
+.badge{display:inline-block;font-size:13px;padding:2px 8px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.b-ok{color:var(--ok)}.b-un{color:var(--warn)}
+.q{font-size:20px;font-weight:500;line-height:1.35;margin:10px 0 14px}
+.opt{display:block;width:100%;text-align:left;font:inherit;min-height:48px;padding:10px 14px;margin:6px 0;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opt.sel{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
+.opt.right{border-color:var(--ok);box-shadow:inset 0 0 0 2px var(--ok)}
+.opt.wrong{border-color:var(--bad);box-shadow:inset 0 0 0 2px var(--bad)}
+.opt .n{display:inline-block;width:1.6em;font-weight:700;color:var(--acc)}
+.mrow{display:grid;grid-template-columns:5em minmax(0,1fr);gap:10px;align-items:center;margin:6px 0}
+.mrow b{font-variant-numeric:tabular-nums}
+.fb{margin-top:14px;padding:12px 14px;border-radius:8px;border-left:4px solid var(--ok);background:var(--bg)}
+.fb.no{border-left-color:var(--bad)}
+.src{font-size:14px;color:var(--mute);margin-top:8px}
+.src a{color:inherit}
+.meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--mute)}
+.empty{color:var(--mute);padding:8px 0}
+@media (prefers-reduced-motion:reduce){.scale .ptr{transition:none}}
+@media(max-width:600px){.q{font-size:18px}.read{font-size:32px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Fahrzeugtechnik lernen</h1>
+  <p class="sub" id="vname">Lädt …</p>
+</header>
+<main>
+  <nav id="nav" aria-label="Bereiche">
+    <button data-v="start">Einstellungen</button>
+    <button data-v="quiz">Quiz</button>
+    <button data-v="cov">Abdeckung</button>
+  </nav>
+
+  <section id="v-start" hidden>
+    <div class="panel">
+      <h2>Fortschritt gesamt</h2>
+      <div class="row"><span class="read" id="pct">0 %</span><span class="note" id="pctnote"></span></div>
+      <div class="scale" id="scale" aria-hidden="true"></div>
+    </div>
+    <div class="panel">
+      <h2>Schwierigkeit</h2>
+      <div class="seg" id="lvl">
+        <button data-l="1">Einsteiger</button><button data-l="2">Fortgeschritten</button><button data-l="3">Profi</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Fahrzeug konfigurieren</h2>
+      <label for="veh">Fahrzeug</label><select id="veh"></select>
+      <div class="row" style="margin-top:12px" id="presets"></div>
+      <p class="note" id="presetnote"></p>
+      <label for="fuel">Kraftstoff</label><select id="fuel"></select>
+      <label for="eng">Motor</label><select id="eng"></select>
+      <label for="gb">Getriebe</label><select id="gb"></select>
+      <p class="note" id="cfgnote"></p>
+    </div>
+    <button class="btn pri" id="go">Quiz starten</button>
+  </section>
+
+  <section id="v-quiz" hidden>
+    <div class="panel">
+      <label for="qsys" style="margin-top:0">System</label>
+      <select id="qsys"></select>
+      <div class="row" style="margin-top:12px">
+        <label style="margin:0;display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="onlyopen" style="width:22px;min-height:22px"> nur noch nicht gekonnte Fragen</label>
+      </div>
+    </div>
+    <div class="panel" id="qbox"></div>
+  </section>
+
+  <section id="v-cov" hidden>
+    <div class="panel">
+      <h2>Abdeckung je System</h2>
+      <p class="note">Gezeigt werden nur Systeme, die zur gewählten Konfiguration passen. „gekonnt“ heißt: zuletzt richtig beantwortet, über alle Stufen.</p>
+      <div id="covlist"></div>
+    </div>
+    <button class="btn" id="reset">Fortschritt zurücksetzen</button>
+    <p class="note" id="resetnote"></p>
+  </section>
+</main>
+
+<script src="data/audi-a6-c7.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LV={1:'Einsteiger',2:'Fortgeschritten',3:'Profi'};
+const KEY='autolern.v1';
+let S={veh:null,cfg:{},level:1,stats:{},view:'start'};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const VS=window.VEHICLES||[];
+let V=VS.find(v=>v.id===S.veh)||VS[0];
+if(!V){$('#vname').textContent='Keine Fahrzeugdaten gefunden.';}
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+function initCfg(){
+  S.veh=V.id;
+  const p=V.presets[0];
+  if(!S.cfg||!S.cfg.fuel){S.cfg={fuel:p.fuel,engine:p.engine,gearbox:p.gearbox}}
+}
+const fits=a=>!a||((!a.fuel||a.fuel.includes(S.cfg.fuel))&&(!a.engine||a.engine.includes(S.cfg.engine))&&(!a.gearbox||a.gearbox.includes(S.cfg.gearbox)));
+const sysList=()=>V.systems.filter(s=>fits(s.applies));
+const sysQs=id=>{const s=V.systems.find(x=>x.id===id);return V.questions.filter(q=>q.system===id&&fits(s&&s.applies)&&fits(q.applies))};
+const known=q=>S.stats[q.id]&&S.stats[q.id].last===true;
+
+function renderCfg(){
+  $('#vname').textContent=V.name;
+  $('#veh').innerHTML=VS.map(v=>`<option value="${esc(v.id)}"${v.id===V.id?' selected':''}>${esc(v.name)}</option>`).join('');
+  $('#presets').innerHTML=V.presets.map(p=>`<button class="btn" data-p="${esc(p.id)}">${esc(p.label)}</button>`).join('');
+  const p=V.presets.find(p=>p.fuel===S.cfg.fuel&&p.engine===S.cfg.engine&&p.gearbox===S.cfg.gearbox);
+  $('#presetnote').textContent=p?p.note:'Eigene Konfiguration.';
+  $('#fuel').innerHTML=V.fuels.map(f=>`<option value="${esc(f.id)}"${f.id===S.cfg.fuel?' selected':''}>${esc(f.label)}</option>`).join('');
+  const engs=V.engines.filter(e=>e.fuel===S.cfg.fuel);
+  if(!engs.some(e=>e.id===S.cfg.engine))S.cfg.engine=engs[0]&&engs[0].id;
+  $('#eng').innerHTML=engs.map(e=>`<option value="${esc(e.id)}"${e.id===S.cfg.engine?' selected':''}>${esc(e.label)}${e.status==='unsicher'?' – unsicher':''}</option>`).join('');
+  $('#gb').innerHTML=V.gearboxes.map(g=>`<option value="${esc(g.id)}"${g.id===S.cfg.gearbox?' selected':''}>${esc(g.label)}${g.status==='unsicher'?' – nicht belegt':''}</option>`).join('');
+  const n=sysList().reduce((a,s)=>a+sysQs(s.id).length,0);
+  $('#cfgnote').textContent=`${sysList().length} passende Systeme, davon mit Fragen: ${sysList().filter(s=>sysQs(s.id).length).length}. Fragen insgesamt: ${n}. Varianten mit „nicht belegt“ sind für dieses Modell noch nicht per Quelle bestätigt.`;
+  document.querySelectorAll('#lvl button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.l===S.level)));
+  renderScale();
+}
+function renderScale(){
+  const qs=sysList().flatMap(s=>sysQs(s.id));
+  const k=qs.filter(known).length;
+  const pc=qs.length?Math.round(k/qs.length*100):0;
+  const syscov=sysList().length?Math.round(sysList().filter(s=>sysQs(s.id).length).length/sysList().length*100):0;
+  $('#pct').textContent=pc+' %';
+  $('#pctnote').textContent=`${k} von ${qs.length} vorhandenen Fragen gekonnt. Inhalte vorhanden für ${syscov} % der Systeme.`;
+  let h='<div class="track"></div>';
+  for(let i=0;i<=10;i++)h+=`<div class="tick" style="left:${i*10}%;height:${i%5?8:16}px"></div>`;
+  for(let i=0;i<=10;i+=5)h+=`<div class="lab" style="left:${i*10}%">${i*10}</div>`;
+  h+=`<div class="ptr" style="left:calc(${pc}% - 1px)"></div>`;
+  $('#scale').innerHTML=h;
+}
+function renderCov(){
+  let h='',grp='';
+  for(const s of sysList()){
+    const qs=sysQs(s.id),k=qs.filter(known).length,pc=qs.length?k/qs.length*100:0;
+    if(s.group!==grp){grp=s.group;h+=`<p class="grp">${esc(grp)}</p>`}
+    const by=[1,2,3].map(l=>qs.filter(q=>q.level===l).length);
+    h+=`<div class="sys"><span>${esc(s.name)}</span><span class="cnt">${qs.length?`${k}/${qs.length} gekonnt`:'noch keine Fragen'}</span>${qs.length?`<span class="cnt" style="grid-column:1/-1;text-align:left">Stufen: ${by[0]} Einsteiger · ${by[1]} Fortgeschritten · ${by[2]} Profi</span>`:''}<div class="bar"><i style="width:${pc}%"></i></div></div>`;
+  }
+  $('#covlist').innerHTML=h;
+}
+
+let cur=null,pool=[],sel=null,answered=false;
+function renderSysSel(){
+  const ss=sysList().filter(s=>sysQs(s.id).length);
+  if(!ss.some(s=>s.id===S.qsys))S.qsys=ss[0]&&ss[0].id;
+  $('#qsys').innerHTML=ss.length?ss.map(s=>`<option value="${esc(s.id)}"${s.id===S.qsys?' selected':''}>${esc(s.name)} (${sysQs(s.id).length})</option>`).join(''):'<option>Keine Inhalte für diese Konfiguration</option>';
+}
+function buildPool(){
+  const all=S.qsys?sysQs(S.qsys):[];
+  pool=all.filter(q=>q.level===S.level&&!($('#onlyopen').checked&&known(q)));
+  pool=shuffle(pool);
+}
+function next(){
+  if(!pool.length)buildPool();
+  cur=pool.shift()||null;sel=null;answered=false;drawQ();
+}
+function drawQ(){
+  const box=$('#qbox');
+  if(!cur){
+    const any=S.qsys&&sysQs(S.qsys).length;
+    box.innerHTML=`<p class="empty">${any?`Keine offenen Fragen auf Stufe „${LV[S.level]}“ in diesem System. Wähle eine andere Stufe unter Einstellungen oder entferne den Haken „nur noch nicht gekonnte“.`:'Für diese Konfiguration gibt es noch keine Fragen. Probiere die Voreinstellung „Mein Auto“.'}</p>`;
+    return;
+  }
+  const q=cur,src=V.sources[q.src]||{};
+  let body='';
+  if(q.type==='mc'){
+    if(!q._ord)q._ord=shuffle(q.options.map((_,i)=>i));
+    body=q._ord.map((i,n)=>`<button class="opt" data-i="${i}"><span class="n">${'ABCD'[n]}</span>${esc(q.options[i])}</button>`).join('');
+  }else if(q.type==='number'){
+    body=`<label for="num">Antwort (${esc(q.unit)})</label><input id="num" inputmode="decimal" autocomplete="off">`;
+  }else if(q.type==='order'){
+    if(!q._ord)q._ord=shuffle(q.items.map((_,i)=>i));
+    sel=sel||[];
+    body=`<p class="note" style="margin-top:0">Tippe die Schritte in der richtigen Reihenfolge an. Nochmal tippen nimmt sie heraus.</p>`+q._ord.map(i=>{const p=sel.indexOf(i);return `<button class="opt${p>=0?' sel':''}" data-o="${i}"><span class="n">${p>=0?p+1:'·'}</span>${esc(q.items[i])}</button>`}).join('');
+  }else if(q.type==='match'){
+    if(!q._r)q._r=shuffle(q.pairs.map(p=>p[1]));
+    body=q.pairs.map((p,i)=>`<div class="mrow"><b>${esc(p[0])}</b><select data-m="${i}" aria-label="Funktion von ${esc(p[0])}"><option value="">wählen …</option>${q._r.map(r=>`<option>${esc(r)}</option>`).join('')}</select></div>`).join('');
+  }
+  box.innerHTML=`<div class="meta"><span>${esc(q.kind)}</span><span>·</span><span>${LV[q.level]}</span><span class="badge ${q.status==='belegt'?'b-ok':'b-un'}">${q.status}</span></div>
+  <p class="q">${esc(q.q)}</p><div id="ans">${body}</div>
+  <div class="row" style="margin-top:14px"><button class="btn pri" id="check">Prüfen</button><button class="btn" id="skip">Überspringen</button></div><div id="fb"></div>`;
+}
+function check(){
+  if(answered){next();return}
+  const q=cur;let ok=false,sol='';
+  if(q.type==='mc'){if(sel===null)return;ok=sel===q.answer;sol=q.options[q.answer];
+    document.querySelectorAll('#ans .opt').forEach(b=>{const i=+b.dataset.i;if(i===q.answer)b.classList.add('right');else if(i===sel)b.classList.add('wrong')});}
+  else if(q.type==='number'){const v=parseFloat(($('#num').value||'').replace(',','.'));if(isNaN(v))return;ok=Math.abs(v-q.answer)<=q.tol;sol=`${String(q.answer).replace('.',',')} ${q.unit}${q.tol?` (±${String(q.tol).replace('.',',')} gilt als richtig)`:''}`;}
+  else if(q.type==='order'){if(!sel||sel.length<q.items.length)return;ok=sel.every((v,i)=>v===i);sol=q.items.map((t,i)=>`${i+1}. ${t}`).join(' → ');}
+  else if(q.type==='match'){const vals=[...document.querySelectorAll('#ans select')].map(s=>s.value);if(vals.some(v=>!v))return;ok=vals.every((v,i)=>v===q.pairs[i][1]);sol=q.pairs.map(p=>`${p[0]} = ${p[1]}`).join(' · ');
+    document.querySelectorAll('#ans select').forEach((s,i)=>s.style.borderColor=s.value===q.pairs[i][1]?'var(--ok)':'var(--bad)');}
+  answered=true;
+  const st=S.stats[q.id]||{ok:0,bad:0};st[ok?'ok':'bad']++;st.last=ok;S.stats[q.id]=st;save();
+  const src=V.sources[q.src]||{};
+  $('#fb').innerHTML=`<div class="fb${ok?'':' no'}"><b>${ok?'Richtig.':'Nicht richtig.'}</b> ${ok?'':`Lösung: ${esc(sol)}. `}${esc(q.explain)}
+  <div class="src">Quelle: <a href="${esc(src.url||'#')}" target="_blank" rel="noopener">${esc(src.title||q.src)}</a>, S. ${esc(q.page)} · <span class="badge ${q.status==='belegt'?'b-ok':'b-un'}">${q.status}</span></div></div>`;
+  $('#check').textContent='Weiter';
+}
+
+function show(v){
+  S.view=v;save();
+  for(const id of ['start','quiz','cov'])$('#v-'+id).hidden=id!==v;
+  document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.v===v)));
+  if(v==='start')renderCfg();
+  if(v==='cov')renderCov();
+  if(v==='quiz'){renderSysSel();pool=[];next();}
+}
+
+if(V){
+  initCfg();
+  $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
+  $('#lvl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.level=+b.dataset.l;save();renderCfg()});
+  $('#veh').addEventListener('change',e=>{V=VS.find(v=>v.id===e.target.value);S.cfg={};initCfg();save();renderCfg()});
+  $('#presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=V.presets.find(x=>x.id===b.dataset.p);S.cfg={fuel:p.fuel,engine:p.engine,gearbox:p.gearbox};save();renderCfg()});
+  $('#fuel').addEventListener('change',e=>{S.cfg.fuel=e.target.value;save();renderCfg()});
+  $('#eng').addEventListener('change',e=>{S.cfg.engine=e.target.value;save();renderCfg()});
+  $('#gb').addEventListener('change',e=>{S.cfg.gearbox=e.target.value;save();renderCfg()});
+  $('#go').addEventListener('click',()=>show('quiz'));
+  $('#qsys').addEventListener('change',e=>{S.qsys=e.target.value;save();pool=[];next()});
+  $('#onlyopen').addEventListener('change',()=>{pool=[];next()});
+  $('#qbox').addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.id==='check')return check();
+    if(b.id==='skip')return next();
+    if(answered)return;
+    if(b.dataset.i!==undefined){sel=+b.dataset.i;document.querySelectorAll('#ans .opt').forEach(x=>x.classList.toggle('sel',x===b))}
+    if(b.dataset.o!==undefined){const i=+b.dataset.o,p=sel.indexOf(i);if(p>=0)sel.splice(p,1);else sel.push(i);const keep=$('#fb').innerHTML;drawQ();$('#fb').innerHTML=keep}
+  });
+  $('#qbox').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='num')check()});
+  let armed=false;
+  $('#reset').addEventListener('click',()=>{
+    if(!armed){armed=true;$('#resetnote').textContent='Nochmal tippen, um wirklich alle Ergebnisse zu löschen.';return}
+    armed=false;S.stats={};save();$('#resetnote').textContent='Fortschritt gelöscht.';renderCov();
+  });
+  show(['start','quiz','cov'].includes(S.view)?S.view:'start');
+}
+if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+}
+</script>
+</body>
+</html>
