@@ -190,5 +190,231 @@ quattro: {
       ] }
   ],
   flows: []
+},
+
+/* ====================== Einspritzung (Common Rail) ====================== */
+"einspritzung-diesel": {
+  title: "Der Weg des Kraftstoffs (Common Rail)",
+  src: "ssp604",
+  intro: [
+    { status: "belegt", text: "Eine Pumpe im Tank fördert den Diesel mit etwa 5 bar zur Hochdruckpumpe. Die verdichtet ihn auf bis zu 2000 bar und drückt ihn in zwei Rails, eines pro Zylinderbank. Von dort spritzen Piezo-Injektoren mit 8 Löchern direkt in die Zylinder.", page: "18" },
+    { status: "belegt", text: "Geregelt wird an zwei Stellen: Das Mengenregelventil N290 bestimmt, wie viel Kraftstoff die Pumpe verdichtet. Das Druckregelventil N276 am Rail kann Druck abbauen. Der Sensor G247 meldet den Ist-Druck.", page: "18" }
+  ],
+  schema: {
+    title: "Kraftstoffsystem (vereinfacht)",
+    note: "Vereinfachte Darstellung, nicht maßstäblich. Sie zeigt die Reihenfolge der Bauteile, nicht ihre Lage im Auto. Rücklauf und Leitungsdetails fehlen.",
+    viewBox: "0 0 380 300",
+    shapes: [
+      { t: "path", id: "p-a", d: "M110 40 H140" }, { t: "path", id: "p-b", d: "M240 40 H270" },
+      { t: "path", id: "p-c", d: "M320 60 V120" }, { t: "path", id: "p-d", d: "M320 160 V220" },
+      { t: "node", id: "g6", label: ["Vorförder-", "pumpe G6"], x: 10, y: 20, w: 100, h: 40, cls: "c-lp" },
+      { t: "node", id: "filt", label: "Kraftstofffilter", x: 140, y: 20, w: 100, h: 40, cls: "c-air" },
+      { t: "node", id: "cp4", label: ["Hochdruckpumpe", "CP4.2"], x: 270, y: 20, w: 100, h: 40, cls: "c-hp" },
+      { t: "node", id: "n290", label: "N290 Menge", x: 140, y: 80, w: 100, h: 26, cls: "c-val" },
+      { t: "node", id: "rail", label: ["Rails (2)", "bis 2000 bar"], x: 270, y: 120, w: 100, h: 40, cls: "c-en" },
+      { t: "node", id: "n276", label: "N276 Druck", x: 140, y: 126, w: 100, h: 26, cls: "c-val" },
+      { t: "node", id: "g247", label: "G247 Sensor", x: 140, y: 160, w: 100, h: 26, cls: "c-cool" },
+      { t: "node", id: "inj", label: ["Piezo-Injektoren", "8 Löcher"], x: 250, y: 220, w: 120, h: 40, cls: "c-hp" }
+    ]
+  },
+  info: {
+    g6: { title: "Vorförderpumpe G6", page: "18", parts: [{ status: "belegt", text: "Sitzt im Tank, wird über das Steuergerät J538 angesteuert und regelt den Vordruck bedarfsgerecht auf etwa 5 bar. G81 misst die Kraftstofftemperatur." }] },
+    filt: { title: "Kraftstofffilter", page: "18", parts: [{ status: "belegt", text: "Der Kraftstoff läuft über einen Filter zur Hochdruckpumpe." }] },
+    cp4: { title: "Hochdruckpumpe CP4.2", page: "18", parts: [
+      { status: "belegt", text: "Bosch-Pumpe mit zwei Pumpenkolben. Der Hub wurde von 5,625 auf 6,0 mm vergrößert, damit sie genug Kraftstoff für 230 kW liefert." },
+      { status: "unsicher", text: "Warum der Hub größer wurde, ist sinngemäß aus dem Heft abgeleitet: mehr Leistung braucht mehr Kraftstoff pro Zeit." }] },
+    n290: { title: "Mengenregelventil N290", page: "18", parts: [{ status: "belegt", text: "Sitzt an der Pumpe und bestimmt, wie viel Kraftstoff überhaupt verdichtet wird." }] },
+    rail: { title: "Rails", page: "18", parts: [{ status: "belegt", text: "Es gibt zwei Rails, eines pro Zylinderbank. Der maximale Raildruck beträgt 2000 bar." }] },
+    n276: { title: "Druckregelventil N276", page: "18", parts: [{ status: "belegt", text: "Sitzt am Rail und kann Druck abbauen." }] },
+    g247: { title: "Raildrucksensor G247", page: "18", parts: [{ status: "belegt", text: "Meldet den Ist-Druck an das Motorsteuergerät." }] },
+    inj: { title: "Piezo-Injektoren", page: "18–19", parts: [
+      { status: "belegt", text: "8 Löcher, Durchfluss 400 ml in 30 s. N30 bis N32 sind Zylinder 1 bis 3, N33, N83 und N84 die Zylinder 4 bis 6." },
+      { status: "belegt", text: "Neu ist der Nadelsitz ZK mit i-midi-Sacklochdüse. Sie verringert das Totvolumen und senkt so die HC-Emissionen." }] }
+  },
+  sims: [{
+    type: "choice", title: "Ausprobieren: Wie oft spritzt der Injektor?", note: "Wähle eine Situation. Die Zahlen sind Höchstwerte aus dem Audi-Heft.", src: "ssp604", page: "19, 22",
+    options: [
+      { label: "Normalbetrieb", title: "Haupt- und Nacheinspritzungen", status: "belegt", text: "Neben der Haupteinspritzung sind bis zu fünf Nacheinspritzungen möglich: zwei nahe an der Haupteinspritzung, drei weiter entfernt.", active: ["inj", "rail"], facts: [["Nacheinspritzungen", "bis zu 5"], ["Nahe an Haupteinspritzung", "2"], ["Weiter entfernt", "3"]] },
+      { label: "Kaltstart", title: "Katalysator aufheizen", status: "belegt", text: "Nach dem Kaltstart laufen etwa 400 Sekunden lang zwei Nacheinspritzungen nahe der Haupteinspritzung. Sie erhöhen die Abgastemperatur und heizen den Katalysator auf.", active: ["inj"], facts: [["Dauer", "ca. 400 s"], ["Nacheinspritzungen", "2, nahe an der Haupteinspritzung"]] },
+      { label: "Filter-Regeneration", title: "Ruß verbrennen", status: "belegt", text: "Zur Regeneration des Partikelfilters arbeitet der Motor in weiten Kennfeldbereichen mit bis zu acht Teileinspritzungen pro Arbeitsspiel. Ziel ist eine hohe Abgastemperatur.", src: "ssp604", active: ["inj"], facts: [["Teileinspritzungen", "bis zu 8 pro Arbeitsspiel"]] }
+    ]
+  }],
+  flows: [
+    { title: "Der Weg des Kraftstoffs", src: "ssp604", page: "18", steps: [
+      { status: "belegt", title: "Aus dem Tank", text: "Die Vorförderpumpe G6 fördert den Kraftstoff, angesteuert über J538. Der Vordruck liegt bei etwa 5 bar.", active: ["g6", "p-a"] },
+      { status: "belegt", title: "Durch den Filter", text: "Der Kraftstoff läuft über den Filter zur Hochdruckpumpe.", active: ["filt", "p-b"] },
+      { status: "belegt", title: "Verdichten", text: "Die CP4.2 verdichtet. Wie viel, bestimmt das Mengenregelventil N290.", active: ["cp4", "n290", "p-c"] },
+      { status: "belegt", title: "Speichern im Rail", text: "Im Rail steht der Hochdruck, bis 2000 bar. G247 meldet den Druck, N276 kann Druck abbauen.", active: ["rail", "g247", "n276", "p-d"] },
+      { status: "belegt", title: "Einspritzen", text: "Die Piezo-Injektoren spritzen den Kraftstoff mit 8 Löchern in den Zylinder.", active: ["inj"] }
+    ] }
+  ]
+},
+
+/* ====================== Kühlung ====================== */
+kuehlung: {
+  title: "Wie der Motor gekühlt wird",
+  src: "ssp604",
+  intro: [
+    { status: "belegt", text: "Der Biturbo gibt mehr Wärme ab als der Basismotor. Deshalb wurde die Kühlmittelpumpe überarbeitet und fördert mehr.", page: "8" },
+    { status: "belegt", text: "Das Thermostat F265 ist kennfeldgesteuert: Das Motorsteuergerät kann die Kühlmitteltemperatur je nach Last anpassen, statt nur auf einen festen Öffnungspunkt zu warten.", page: "11" },
+    { status: "belegt", text: "An den Kühlkreislauf sind viele Bauteile angeschlossen, nicht nur der Motor. Das zeigt das Schema.", page: "11" }
+  ],
+  schema: {
+    title: "Wer hängt am Kühlkreislauf? (vereinfacht)",
+    note: "Das Schema zeigt nur, was am Kreislauf hängt. Es zeigt weder Strömungsrichtung noch Leitungen. Die Anordnung ist frei gewählt.",
+    viewBox: "0 0 380 300",
+    shapes: [
+      { t: "node", id: "pump", label: ["Kühlmittel-", "pumpe"], x: 10, y: 20, w: 100, h: 40, cls: "c-lp" },
+      { t: "node", id: "therm", label: ["Thermostat", "F265"], x: 140, y: 20, w: 100, h: 40, cls: "c-val" },
+      { t: "node", id: "n489", label: ["Kopfventil", "N489"], x: 270, y: 20, w: 100, h: 40, cls: "c-val" },
+      { t: "node", id: "headup", label: "Zylinderkopf oben", x: 100, y: 90, w: 180, h: 36, cls: "c-en" },
+      { t: "node", id: "headlow", label: "Zylinderkopf unten", x: 100, y: 134, w: 180, h: 36, cls: "c-en" },
+      { t: "node", id: "llk", label: "Ladeluftkühler", x: 10, y: 200, w: 110, h: 34, cls: "c-cool" },
+      { t: "node", id: "agrk", label: "AGR-Kühler", x: 135, y: 200, w: 110, h: 34, cls: "c-cool" },
+      { t: "node", id: "oel", label: "Ölkühler", x: 260, y: 200, w: 110, h: 34, cls: "c-cool" },
+      { t: "node", id: "zus", label: "Zusatzkühler", x: 10, y: 250, w: 110, h: 34, cls: "c-cool" },
+      { t: "node", id: "atf", label: "ATF-Kühler", x: 135, y: 250, w: 110, h: 34, cls: "c-cool" },
+      { t: "node", id: "heiz", label: ["Heizung", "(N279)"], x: 260, y: 250, w: 110, h: 34, cls: "c-val" }
+    ]
+  },
+  info: {
+    pump: { title: "Kühlmittelpumpe", page: "8", parts: [{ status: "belegt", text: "Für den Biturbo überarbeitet: höhere Fördermenge wegen des gestiegenen Kühlbedarfs." }] },
+    therm: { title: "Thermostat F265", page: "11", parts: [
+      { status: "belegt", text: "Kennfeldgesteuert. Das Motorsteuergerät kann die Kühlmitteltemperatur je nach Last anpassen." },
+      { status: "unsicher", text: "Warum das sinnvoll ist, beschreibt das Heft nicht. Allgemeines Prinzip: Im Teillastbereich läuft ein wärmerer Motor mit weniger Reibung, unter Volllast ist kühler besser für den Bauteilschutz." }] },
+    n489: { title: "Kühlmittelventil N489", page: "11", parts: [{ status: "belegt", text: "Kühlmittelventil für den Zylinderkopf." }] },
+    headup: { title: "Zylinderkopf, oberer Teil", page: "10", parts: [{ status: "belegt", text: "Wird über kalibrierte Bohrungen mit weniger Durchfluss versorgt." }] },
+    headlow: { title: "Zylinderkopf, unterer Teil", page: "10", parts: [{ status: "belegt", text: "Bekommt mehr Durchfluss und kühlt die heißen Zonen zwischen den Ventilen und am Injektorsitz. Beide Teile werden getrennt aus dem Kurbelgehäuse gespeist." }] },
+    llk: { title: "Ladeluftkühler", page: "11", parts: [{ status: "belegt", text: "Hängt am Kühlkreislauf." }] },
+    agrk: { title: "AGR-Kühler", page: "11", parts: [{ status: "belegt", text: "Hängt am Kühlkreislauf." }] },
+    oel: { title: "Ölkühler", page: "11", parts: [{ status: "belegt", text: "Hängt am Kühlkreislauf." }] },
+    zus: { title: "Zusatzkühler", page: "11", parts: [{ status: "belegt", text: "Hängt am Kühlkreislauf." }] },
+    atf: { title: "ATF-Kühler", page: "11", parts: [{ status: "belegt", text: "Der Kühler für das Öl des Automatikgetriebes hängt am Kühlkreislauf des Motors." }] },
+    heiz: { title: "Heizung und Absperrventil N279", page: "11", parts: [
+      { status: "belegt", text: "N279 ist das Kühlmittelabsperrventil für die Heizung. Die Standheizung hängt ebenfalls am Kreislauf, falls verbaut." }] }
+  },
+  sims: [{
+    type: "choice", title: "Ausprobieren: Zwei Zonen im Zylinderkopf", note: "Wähle eine Zone und sieh, wie viel Kühlmittel sie bekommt.", src: "ssp604", page: "10",
+    options: [
+      { label: "Unten", title: "Unterer Wassermantel", status: "belegt", text: "Mehr Durchfluss. Hier liegen die heißen Zonen zwischen den Ventilen und am Injektorsitz.", active: ["headlow"], facts: [["Durchfluss", "höher"], ["Aufgabe", "heiße Zonen kühlen"]] },
+      { label: "Oben", title: "Oberer Wassermantel", status: "belegt", text: "Weniger Durchfluss, versorgt über kalibrierte Bohrungen.", active: ["headup"], facts: [["Durchfluss", "geringer"], ["Versorgung", "kalibrierte Bohrungen"]] }
+    ]
+  }],
+  flows: []
+},
+
+/* ====================== Abgasrückführung (AGR) ====================== */
+agr: {
+  title: "Abgasrückführung: weniger Stickoxide",
+  src: "ssp604",
+  intro: [
+    { status: "belegt", text: "Ein Teil des Abgases wird in die Ansaugseite zurückgeführt. Das senkt die Verbrennungstemperatur und damit die Stickoxide.", page: "11, 13" },
+    { status: "belegt", text: "Der Abzweig sitzt am Turbinengehäusemodul des HD-Laders, das einen eigenen Flansch für die AGR hat.", page: "13" }
+  ],
+  schema: {
+    title: "AGR-Bauteile (vereinfacht)",
+    note: "Vereinfachte Darstellung. Die Pfeile folgen der Reihenfolge, die sich aus der Bauteilliste ergibt. Das Audi-Heft beschreibt diese Reihenfolge nicht ausdrücklich, deshalb ist sie als unsicher markiert.",
+    viewBox: "0 0 380 300",
+    shapes: [
+      { t: "path", id: "p-1", d: "M100 40 H130" }, { t: "path", id: "p-2", d: "M240 40 H270" },
+      { t: "path", id: "p-3", d: "M320 60 V150" }, { t: "path", id: "p-4", d: "M270 170 H240" }, { t: "path", id: "p-5", d: "M130 170 H100" },
+      { t: "node", id: "eng", label: "Motor", x: 10, y: 20, w: 90, h: 40, cls: "c-en" },
+      { t: "node", id: "tgm", label: ["Turbinengehäuse", "HD, AGR-Flansch"], x: 130, y: 20, w: 110, h: 40, cls: "c-hp" },
+      { t: "node", id: "agrk", label: "AGR-Kühler", x: 270, y: 20, w: 100, h: 40, cls: "c-cool" },
+      { t: "node", id: "n345", label: "N345 Umschaltventil", x: 150, y: 90, w: 130, h: 26, cls: "c-val" },
+      { t: "node", id: "g98", label: "G98 Temperatur", x: 150, y: 122, w: 130, h: 26, cls: "c-cool" },
+      { t: "node", id: "v338", label: ["AGR-Stellmotor", "V338 + G212"], x: 270, y: 150, w: 100, h: 40, cls: "c-val" },
+      { t: "node", id: "v157", label: ["Saugrohrklappe", "V157"], x: 130, y: 150, w: 110, h: 40, cls: "c-val" },
+      { t: "node", id: "intake", label: ["Ansaug-", "seite"], x: 10, y: 150, w: 90, h: 40, cls: "c-air" }
+    ]
+  },
+  info: {
+    eng: { title: "Motor", parts: [{ status: "belegt", text: "Das Abgas verlässt den Motor und strömt zum Turbinengehäuse des HD-Laders.", page: "13" }] },
+    tgm: { title: "Turbinengehäusemodul HD", page: "13", parts: [{ status: "belegt", text: "Hat einen eigenen Flansch für die Abgasrückführung. Hier wird das Abgas abgezweigt." }] },
+    agrk: { title: "AGR-Kühler", page: "20–21", parts: [{ status: "belegt", text: "Gehört zu den AGR-Bauteilen und hängt am Kühlkreislauf." }] },
+    n345: { title: "Umschaltventil N345", page: "21", parts: [
+      { status: "belegt", text: "Umschaltventil für den AGR-Kühler." },
+      { status: "unsicher", text: "Vermutete Funktion: Es schaltet zwischen gekühlter und ungekühlter Rückführung um. Das Audi-Heft nennt nur den Namen, nicht die Strategie." }] },
+    g98: { title: "AGR-Temperaturfühler G98", page: "20", parts: [{ status: "belegt", text: "Misst die Temperatur im AGR-System." }] },
+    v338: { title: "AGR-Stellmotor V338 und G212", page: "20", parts: [{ status: "belegt", text: "V338 ist der AGR-Stellmotor. G212 ist das zugehörige Potentiometer und meldet die Stellung zurück." }] },
+    v157: { title: "Saugrohrklappe mit Stellmotor V157", page: "20", parts: [{ status: "belegt", text: "Die Saugrohrklappe gehört zu den Bauteilen der AGR, der Stellmotor ist V157." }] },
+    intake: { title: "Ansaugseite", parts: [{ status: "belegt", text: "Hierhin wird das Abgas zurückgeführt.", page: "11" }] }
+  },
+  sims: [{
+    type: "choice", title: "Ausprobieren: gekühlt oder ungekühlt?", note: "Das ist ein Prinzip, das das Audi-Heft für diesen Motor nicht beschreibt. Es dient nur zum Verstehen.", src: "ssp604", page: "21",
+    options: [
+      { label: "Motor kalt", title: "Kalter Motor", status: "unsicher", text: "Ungekühltes Abgas ist günstig, damit der Motor schnell warm wird. Das ist allgemeines Prinzip, nicht aus dem Heft.", active: ["n345", "tgm", "v157"], facts: [["Kühler", "umgangen (vermutet)"]] },
+      { label: "Motor warm", title: "Warmer Motor", status: "unsicher", text: "Gekühltes Abgas senkt die Stickoxide stärker. Das ist allgemeines Prinzip, nicht aus dem Heft.", active: ["n345", "agrk"], facts: [["Kühler", "genutzt (vermutet)"]] }
+    ]
+  }],
+  flows: [
+    { title: "Das Abgas auf dem Rückweg", src: "ssp604", page: "11, 13, 20–21", steps: [
+      { status: "belegt", title: "Abzweig", text: "Am Turbinengehäusemodul des HD-Laders wird über einen Flansch Abgas abgezweigt.", active: ["eng", "tgm", "p-1"] },
+      { status: "unsicher", title: "Kühlen", text: "Der AGR-Kühler kann das Abgas kühlen. Das Umschaltventil N345 gehört zu diesem Kühler.", active: ["agrk", "n345", "g98", "p-2"] },
+      { status: "unsicher", title: "Dosieren", text: "Der Stellmotor V338 stellt die Menge, G212 meldet die Stellung zurück.", active: ["v338", "p-3"] },
+      { status: "unsicher", title: "Zur Ansaugseite", text: "Die Saugrohrklappe V157 gehört zu den Bauteilen. Danach gelangt das Abgas zur Ansaugseite.", active: ["v157", "intake", "p-4", "p-5"] }
+    ] }
+  ]
+},
+
+/* ====================== Bordnetz ====================== */
+bordnetz: {
+  title: "Bordnetz: Strom und Busse",
+  src: "ssp481",
+  intro: [
+    { status: "belegt", text: "Hinweis zur Quelle: Das Heft beschreibt das Bordnetz des A7 Sportback. Das A6-Heft verweist dafür darauf. Einzelwerte können beim A6 abweichen.", page: "5" },
+    { status: "belegt", text: "Das Gateway J533 ist der Master für das Energiemanagement. Es sendet Sollspannungen an die Lichtmaschine und liest den Batteriewächter J367 aus.", page: "16–19" }
+  ],
+  schema: {
+    title: "Bordnetz-Bauteile (vereinfacht)",
+    note: "Die Zeichnung zeigt nur, welche Bauteile und Bussysteme es gibt, nicht die echte Verkabelung.",
+    viewBox: "0 0 380 300",
+    shapes: [
+      { t: "node", id: "j533", label: ["Gateway J533", "unter der Rückbank"], x: 110, y: 20, w: 160, h: 44, cls: "c-hp" },
+      { t: "node", id: "j519", label: ["Bordnetz-SG J519", "Fahrerfußraum"], x: 10, y: 20, w: 90, h: 44, cls: "c-lp" },
+      { t: "node", id: "batt", label: ["AGM-Batterie", "mit J367"], x: 10, y: 90, w: 110, h: 40, cls: "c-en" },
+      { t: "node", id: "lima", label: ["Lichtmaschine", "150–180 A"], x: 135, y: 90, w: 110, h: 40, cls: "c-en" },
+      { t: "node", id: "j532", label: ["Spannungs-", "stabilisator J532"], x: 260, y: 90, w: 110, h: 40, cls: "c-val" },
+      { t: "node", id: "can", label: ["CAN-Busse", "500 kbit/s"], x: 10, y: 170, w: 170, h: 40, cls: "c-cool" },
+      { t: "node", id: "flex", label: ["FlexRay", "10 Mbit/s"], x: 200, y: 170, w: 170, h: 40, cls: "c-cool" },
+      { t: "node", id: "most", label: ["MOST (optisch)", "22,5 Mbit/s"], x: 10, y: 225, w: 170, h: 40, cls: "c-cool" },
+      { t: "node", id: "lin", label: ["LIN", "20 kbit/s"], x: 200, y: 225, w: 170, h: 40, cls: "c-cool" }
+    ]
+  },
+  info: {
+    j533: { title: "Gateway J533", page: "16, 18", parts: [
+      { status: "belegt", text: "Sitzt zentral unter der Rückbank, Diagnoseadresse 19. Ist Energiemanagement-Master, sendet Sollspannungen zwischen 12,2 V und 15 V und hat einen Transportmodus für lange Standzeiten." },
+      { status: "unsicher", text: "Das Heft nennt die Funktion „Adapt battery“ im Gateway. Der Einsatz nach einem Batteriewechsel ist üblich, wird aber nicht genauer beschrieben." }] },
+    j519: { title: "Bordnetzsteuergerät J519", page: "16", parts: [{ status: "belegt", text: "Sitzt hinter der Verkleidung im Fahrerfußraum, Diagnoseadresse 09. Es ist LIN-Master für Wischer, Lichtschalter und Regen-/Lichtsensor." }] },
+    batt: { title: "AGM-Batterie und Batteriewächter J367", page: "5, 17", parts: [
+      { status: "belegt", text: "Auf allen Modellen mit Start-Stopp oder Standheizung ist eine AGM-Batterie verbaut." },
+      { status: "belegt", text: "J367 sitzt am Minuspol. Er misst Strom über einen Milliohm-Shunt, Spannung am Pluspol und Temperatur über einen NTC. Er ist ein LIN-Slave und wird über J533 ausgelesen." },
+      { status: "unsicher", text: "Ob dein Motor Start-Stopp hat, ist nicht belegt: Das A6-Heft nennt es nicht für den 3.0 TDI Biturbo." }] },
+    lima: { title: "Lichtmaschine", page: "18", parts: [{ status: "belegt", text: "150–180 A, luftgekühlt, mit LIN-Regler. Kommen keine Sollwerte an, stellt der Regler nach einer Zeit konstant 14,3 V ein." }] },
+    j532: { title: "Spannungsstabilisator J532", page: "19", parts: [{ status: "belegt", text: "Sitzt in der Reserveradmulde neben der Batterie. Er stützt ausgewählte Verbraucher, wenn beim Start-Stopp-Neustart die Batteriespannung unter 12 V fällt. Es gibt ihn mit 200 W oder 400 W." }] },
+    can: { title: "CAN-Busse", page: "12", parts: [{ status: "belegt", text: "Komfort-, Antriebs-, Erweiterter, Anzeige- und Bedien- sowie Diagnose-CAN, jeweils 500 kbit/s." }] },
+    flex: { title: "FlexRay", page: "12, 14–15", parts: [{ status: "belegt", text: "10 Mbit/s, zeitgesteuert. Für Systeme wie ABS, Servolenkung und ACC." }] },
+    most: { title: "MOST", page: "12", parts: [{ status: "belegt", text: "Optischer Ring mit 22,5 Mbit/s für Infotainment. Fällt er an einer Stelle aus, fällt das ganze System aus." }] },
+    lin: { title: "LIN", page: "12", parts: [{ status: "belegt", text: "20 kbit/s für einfache Teilnehmer wie Lichtschalter, Regensensor und Lichtmaschine." }] }
+  },
+  sims: [{
+    type: "choice", title: "Ausprobieren: Welcher Bus für welche Aufgabe?", note: "Wähle einen Bus und sieh seine Geschwindigkeit und typische Teilnehmer.", src: "ssp481", page: "12",
+    options: [
+      { label: "CAN", title: "CAN-Busse", status: "belegt", text: "Fünf CAN-Busse mit je 500 kbit/s: Komfort, Antrieb, Erweiterter, Anzeige- und Bedien- und Diagnose-CAN.", active: ["can"], meters: [["Geschwindigkeit (von 22,5 Mbit/s)", 2]] },
+      { label: "FlexRay", title: "FlexRay", status: "belegt", text: "Zeitgesteuert und schnell, für ABS, Servolenkung und ACC.", active: ["flex"], meters: [["Geschwindigkeit (von 22,5 Mbit/s)", 44]] },
+      { label: "MOST", title: "MOST", status: "belegt", text: "Optischer Ring für Infotainment. Fällt er an einer Stelle aus, fällt das ganze System aus.", active: ["most"], meters: [["Geschwindigkeit (von 22,5 Mbit/s)", 100]] },
+      { label: "LIN", title: "LIN", status: "belegt", text: "Für einfache Teilnehmer wie Lichtschalter, Regensensor und Lichtmaschine.", active: ["lin"], meters: [["Geschwindigkeit (von 22,5 Mbit/s)", 0.1]] }
+    ]
+  }],
+  flows: [
+    { title: "Energiemanagement Schritt für Schritt", src: "ssp481", page: "16–19", steps: [
+      { status: "belegt", title: "Batterie überwachen", text: "Der Batteriewächter J367 misst Strom, Spannung und Temperatur der Batterie.", active: ["batt"] },
+      { status: "belegt", title: "Gateway rechnet", text: "J533 liest J367 aus und ist Energiemanagement-Master.", active: ["j533", "batt"] },
+      { status: "belegt", title: "Sollspannung senden", text: "J533 sendet Sollspannungen zwischen 12,2 V und 15 V an den LIN-Regler der Lichtmaschine.", active: ["j533", "lima"] },
+      { status: "belegt", title: "Wenn nichts ankommt", text: "Kommen keine Sollwerte an, stellt der Regler nach einer Zeit konstant 14,3 V ein.", active: ["lima"] },
+      { status: "belegt", title: "Start-Stopp-Neustart", text: "Fällt dabei die Batteriespannung unter 12 V, stützt J532 ausgewählte Verbraucher. Ob dein Motor Start-Stopp hat, ist nicht belegt.", active: ["j532", "batt"] }
+    ] }
+  ]
 }
+
 };
