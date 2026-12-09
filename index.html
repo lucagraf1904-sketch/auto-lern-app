@@ -191,9 +191,14 @@ function renderCfg(){
   const engs=V.engines.filter(e=>e.fuel===S.cfg.fuel);
   if(!engs.some(e=>e.id===S.cfg.engine))S.cfg.engine=engs[0]&&engs[0].id;
   $('#eng').innerHTML=engs.map(e=>`<option value="${esc(e.id)}"${e.id===S.cfg.engine?' selected':''}>${esc(e.label)}${e.status==='unsicher'?' – unsicher':''}</option>`).join('');
-  $('#gb').innerHTML=V.gearboxes.map(g=>`<option value="${esc(g.id)}"${g.id===S.cfg.gearbox?' selected':''}>${esc(g.label)}${g.status==='unsicher'?' – nicht belegt':''}</option>`).join('');
+  const eng=V.engines.find(e=>e.id===S.cfg.engine);
+  const gbs=V.gearboxes.filter(g=>!eng||!eng.gearboxes||eng.gearboxes.includes(g.id));
+  if(!gbs.some(g=>g.id===S.cfg.gearbox))S.cfg.gearbox=gbs[0]&&gbs[0].id;
+  $('#gb').innerHTML=gbs.map(g=>`<option value="${esc(g.id)}"${g.id===S.cfg.gearbox?' selected':''}>${esc(g.label)}${g.status==='unsicher'?' – nicht belegt':''}</option>`).join('');
+  save();
   const n=sysList().reduce((a,s)=>a+sysQs(s.id).length,0);
-  $('#cfgnote').textContent=`${sysList().length} passende Systeme, davon mit Fragen: ${sysList().filter(s=>sysQs(s.id).length).length}. Fragen insgesamt: ${n}. Varianten mit „nicht belegt“ sind für dieses Modell noch nicht per Quelle bestätigt.`;
+  const src=eng&&V.sources[eng.src];
+  $('#cfgnote').textContent=`${sysList().length} passende Systeme, davon mit Fragen: ${sysList().filter(s=>sysQs(s.id).length).length}. Fragen insgesamt: ${n}. Es werden nur Getriebe angeboten, die laut Quelle zum Motor passen.`+(eng?` Motordaten: ${eng.status}${src?`, Quelle: ${src.title}, S. ${eng.page||''}`:''}.`:'')+(eng&&eng.note?' '+eng.note:'')+(V.engineNote?' '+V.engineNote:'');
   document.querySelectorAll('#lvl button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.l===S.level)));
   renderScale();
 }

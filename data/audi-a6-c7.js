@@ -12,6 +12,7 @@
     ssp604: { title: "Audi Selbststudienprogramm 604: 3,0l-V6-TDI-Biturbo-Motor (franz. Ausgabe)", url: "https://www.vag-technique.fr/ext_files/ssp/audi/SSP_604_Moteur_Audi_V6_TDI_biturbo_de_3,0l.pdf" },
     gdv: { title: "dieversicherer.de, Typklasse HSN 0588 / TSN ATI", url: "https://www.dieversicherer.de/typklassen/versicherer/Audi_A6-hsn-0588-tsn-ATI" },
     angurten: { title: "angurten.de, A6 3.0 TDI 230 kW", url: "https://www.angurten.de/is/motoren/1235-A6/11919" },
+    ssp_a6: { title: "Audi Selbststudienprogramm Audi A6 ’11 (Typ 4G), engl. Ausgabe", url: "https://manualmachine.com/audi/a6avant2012/27178203-self-study-program" },
     autodata: { title: "auto-data.net, A6 Avant 4G 3.0 BiTDI 313 PS quattro tiptronic", url: "https://www.auto-data.net/en/audi-a6-avant-4g-c7-3.0-bitdi-v6-313hp-quattro-tiptronic-19117" }
   },
   /* Konfigurator-Optionen */
@@ -19,25 +20,32 @@
     { id: "diesel", label: "Diesel" },
     { id: "benzin", label: "Benzin" }
   ],
+  /* Motoren der ersten Bauphase (vor Facelift 2014). gearboxes: laut SSP kombinierbare Getriebe */
   engines: [
-    { id: "CGQB", fuel: "diesel", label: "3.0 TDI Biturbo, 230 kW (CGQB)", src: "ssp604", status: "belegt" },
-    { id: "diesel-andere", fuel: "diesel", label: "Anderer Diesel (noch ohne Inhalte)", status: "unsicher" },
-    { id: "benzin-andere", fuel: "benzin", label: "Benziner (noch ohne Inhalte)", status: "unsicher" }
+    { id: "CGQB", fuel: "diesel", label: "3.0 V6 TDI Biturbo, 230 kW (CGQB)", kw: 230, nm: 650, ccm: 2967, gearboxes: ["tiptronic8"], src: "ssp_a6", page: "19, 25", status: "belegt" },
+    { id: "CDUC", fuel: "diesel", label: "3.0 V6 TDI, 180 kW (CDUC)", kw: 180, nm: 500, ccm: 2967, gearboxes: ["manuell6", "multitronic", "stronic7"], src: "ssp_a6", page: "17, 24–25", status: "unsicher", note: "Zuordnung der Kennbuchstaben zur Leistungsstufe aus der Tabelle gelesen, Layout schwer lesbar." },
+    { id: "CLAA-CLAB", fuel: "diesel", label: "3.0 V6 TDI, 150 kW (CLAA/CLAB)", kw: 150, nm: 400, ccm: 2967, gearboxes: ["manuell6", "multitronic", "stronic7"], src: "ssp_a6", page: "17, 24–25", status: "unsicher", note: "400 Nm mit Frontantrieb, 450 Nm mit quattro. Welcher der beiden Codes zu welchem Antrieb gehört, ist nicht sicher lesbar." },
+    { id: "CGLC", fuel: "diesel", label: "2.0 TDI, 130 kW (CGLC)", kw: 130, nm: 380, ccm: 1968, gearboxes: ["manuell6", "multitronic"], src: "ssp_a6", page: "15, 24–25", status: "belegt" },
+    { id: "CGWB", fuel: "benzin", label: "3.0 V6 TFSI, 220 kW (CGWB)", kw: 220, nm: 440, ccm: 2995, gearboxes: ["stronic7"], src: "ssp_a6", page: "13, 25", status: "belegt" },
+    { id: "CHVA", fuel: "benzin", label: "2.8 V6 FSI, 150 kW (CHVA)", kw: 150, nm: 280, ccm: 2773, gearboxes: ["manuell6", "multitronic", "stronic7"], src: "ssp_a6", page: "12–13, 24–25", status: "belegt" },
+    { id: "CDNB", fuel: "benzin", label: "2.0 TFSI, 132 kW (CDNB)", kw: 132, nm: 320, ccm: 1984, gearboxes: ["manuell6", "multitronic"], src: "ssp_a6", page: "11, 24–25", status: "belegt" }
   ],
   gearboxes: [
-    { id: "tiptronic8", label: "8-Gang tiptronic (Wandlerautomatik)", src: "angurten", status: "belegt" },
-    { id: "stronic7", label: "7-Gang S tronic (Doppelkupplung)", status: "unsicher" },
-    { id: "multitronic", label: "multitronic (stufenlos)", status: "unsicher" },
-    { id: "manuell6", label: "6-Gang Schaltgetriebe", status: "unsicher" }
+    { id: "tiptronic8", label: "8-Stufen-Automatik 0BK (Wandler)", src: "ssp_a6", page: "24–25", status: "belegt" },
+    { id: "stronic7", label: "7-Gang S tronic 0B5 (Doppelkupplung)", src: "ssp_a6", page: "25", status: "belegt" },
+    { id: "multitronic", label: "multitronic 0AW (stufenlos, nur Frontantrieb)", src: "ssp_a6", page: "24", status: "belegt" },
+    { id: "manuell6", label: "6-Gang Schaltgetriebe 0B1", src: "ssp_a6", page: "25", status: "belegt" }
   ],
+  engineNote: "Motorenauswahl: alle Motoren der ersten Bauphase laut Audi-SSP, ohne Hybrid. Nach Verkaufszahlen sortiert ist sie nicht, weil es dazu keine veröffentlichten Zahlen je Motor gibt.",
   /* Lucas Fahrzeug laut Schlüsselnummer */
   presets: [
     { id: "luca", label: "Mein Auto: 0588/ATI", fuel: "diesel", engine: "CGQB", gearbox: "tiptronic8",
-      note: "A6 Avant/allroad 3.0 TDI quattro, 230 kW, 2967 cm³, Diesel, ab 2011 (Typklassenregister). 230 kW + 2967 cm³ passt nur zum Biturbo CGQB (SSP 604). Getriebe 8-Gang tiptronic laut angurten.de / auto-data.net." }
+      note: "A6 Avant/allroad 3.0 TDI quattro, 230 kW, 2967 cm³, Diesel, ab 2011 (Typklassenregister). 230 kW + 2967 cm³ passt nur zum Biturbo CGQB (SSP 604). Getriebe 8-Stufen-Automatik 0BK laut Audi-SSP A6 ’11, S. 25." }
   ],
   /* Abdeckungsliste: alle Systeme, die abgedeckt werden sollen */
   systems: [
     { id: "aufladung", name: "Aufladung (Biturbo)", group: "Motor", applies: { engine: ["CGQB"] } },
+    { id: "varianten", name: "Motoren & Getriebezuordnung", group: "Motor" },
     { id: "motormechanik", name: "Motormechanik", group: "Motor" },
     { id: "einspritzung-diesel", name: "Common-Rail-Einspritzung", group: "Motor", applies: { fuel: ["diesel"] } },
     { id: "einspritzung-benzin", name: "Benzin-Direkteinspritzung", group: "Motor", applies: { fuel: ["benzin"] } },
@@ -94,6 +102,18 @@
       { status: "belegt", text: "Leistung 230 kW (313 PS) bei 4250/min, Drehmoment 650 Nm zwischen 1500 und 2750/min. Motormanagement Bosch CRS 3.3, Common Rail mit bis zu 2000 bar, Piezo-Injektoren, Euro 5." },
       { status: "belegt", text: "Hinweis: auto-data.net nennt leicht andere Drehzahlbereiche (3900–4500/min, 1450–2800/min). Die App nutzt die Werte aus dem Audi-SSP." }
     ]},
+    "var-motoren": { title: "Motoren der ersten Bauphase", src: "ssp_a6", page: "11–19", parts: [
+      { status: "belegt", text: "Benziner: 2.0 TFSI (CDNB) mit 132 kW und 320 Nm, 2.8 V6 FSI (CHVA) mit 150 kW und 280 Nm, 3.0 V6 TFSI (CGWB) mit 220 kW und 440 Nm." },
+      { status: "belegt", text: "Diesel: 2.0 TDI (CGLC) mit 130 kW und 380 Nm, 3.0 V6 TDI mit 150 kW oder 180 kW (500 Nm), 3.0 V6 TDI Biturbo (CGQB) mit 230 kW und 650 Nm." },
+      { status: "unsicher", text: "Beim 3.0 TDI mit 150 kW unterscheidet das SSP Frontantrieb (400 Nm) und quattro (450 Nm) mit eigenen Kennbuchstaben (CLAA/CLAB). Welcher Code zu welchem Antrieb gehört, ließ sich aus der Tabelle nicht sicher lesen. Dasselbe gilt für die Zuordnung von CDUC zur 180-kW-Stufe." },
+      { status: "belegt", text: "Die Hubräume: 1984 cm³ (2.0 TFSI), 2773 cm³ (2.8 FSI), 2995 cm³ (3.0 TFSI), 1968 cm³ (2.0 TDI), 2967 cm³ (alle 3.0 TDI)." }
+    ]},
+    "var-getriebe": { title: "Getriebe und ihre Zuordnung", src: "ssp_a6", page: "24–25", parts: [
+      { status: "belegt", text: "Vier Getriebe: 6-Gang-Schaltgetriebe 0B1, stufenlose multitronic 0AW, 7-Gang-Doppelkupplungsgetriebe S tronic 0B5 und 8-Stufen-Automatik 0BK mit Drehmomentwandler." },
+      { status: "belegt", text: "Die multitronic 0AW gibt es nur mit Frontantrieb. Sie war für 2.0 TFSI, 2.0 TDI, 2.8 FSI und 3.0 TDI erhältlich. Die S tronic 0B5 gab es für 2.8 FSI, 3.0 TFSI und 3.0 TDI." },
+      { status: "belegt", text: "Die 8-Stufen-Automatik 0BK ist für Motoren mit über 550 Nm vorgesehen und im A6 dem 3.0 TDI Biturbo vorbehalten. Hintergrund: Der Biturbo hat 650 Nm, mehr als die anderen Getriebe hier aufnehmen sollen." },
+      { status: "belegt", text: "Für 3.0 TFSI und 3.0 TDI gab es optional den Hinterachsantrieb 0BF mit Sportdifferenzial, Standard ist das Hinterachsdifferenzial 0BC." }
+    ]},
     "auf-diagnose": { title: "Fehlersuche nach Drehzahlbereich", src: "ssp604", page: "14, 17", parts: [
       { status: "belegt", text: "Grundlage: Unten (bis ca. 2300/min) arbeitet nur der HD-Lader mit VTG bei geschlossener Umschaltklappe. Oben (über ca. 3400/min) arbeitet der ND-Lader, begrenzt über sein Wastegate." },
       { status: "unsicher", text: "Daraus abgeleitet: Fehlt Leistung nur unten, sind HD-Lader, VTG-Steller (J724) oder eine undichte Umschaltklappe naheliegend. Fehlt Leistung nur oben, eher ND-Lader oder Wastegate. Ein geschlossen klemmendes Wastegate würde oben eher zu viel Ladedruck erzeugen. Das ist eine Plausibilitätsregel, kein Prüfplan aus dem Werkstatthandbuch." }
@@ -102,6 +122,72 @@
   /* Fragen. level: 1 Einsteiger, 2 Fortgeschritten, 3 Profi
      type: mc (Auswahl), order (Reihenfolge), match (Zuordnen), number (Zahl mit Toleranz) */
   questions: [
+    { id: "var-kw-CGQB", topic: "var-motoren", system: "varianten", applies: { engine: ["CGQB"] }, level: 1, type: "number", kind: "Zahlen",
+      q: "Welche Leistung hat dein gewählter Motor, der 3.0 TDI Biturbo (CGQB) (in kW)?", answer: 230, tol: 0, unit: "kW",
+      explain: "230 kW.", src: "ssp_a6", page: "19", status: "belegt" },
+    { id: "var-nm-CGQB", topic: "var-motoren", system: "varianten", applies: { engine: ["CGQB"] }, level: 2, type: "number", kind: "Zahlen",
+      q: "Welches maximale Drehmoment hat der 3.0 TDI Biturbo (CGQB) (in Nm)?", answer: 650, tol: 0, unit: "Nm",
+      explain: "650 Nm.", src: "ssp_a6", page: "19", status: "belegt" },
+    { id: "var-kw-CDUC", topic: "var-motoren", system: "varianten", applies: { engine: ["CDUC"] }, level: 1, type: "number", kind: "Zahlen",
+      q: "Welche Leistung hat dein gewählter Motor, der 3.0 TDI mit Code CDUC (in kW)?", answer: 180, tol: 0, unit: "kW",
+      explain: "180 kW.", src: "ssp_a6", page: "17", status: "unsicher" },
+    { id: "var-nm-CDUC", topic: "var-motoren", system: "varianten", applies: { engine: ["CDUC"] }, level: 2, type: "number", kind: "Zahlen",
+      q: "Welches maximale Drehmoment hat der 3.0 TDI mit Code CDUC (in Nm)?", answer: 500, tol: 0, unit: "Nm",
+      explain: "500 Nm.", src: "ssp_a6", page: "17", status: "unsicher" },
+    { id: "var-kw-CLAA-CLAB", topic: "var-motoren", system: "varianten", applies: { engine: ["CLAA-CLAB"] }, level: 1, type: "number", kind: "Zahlen",
+      q: "Welche Leistung hat dein gewählter Motor, der 3.0 TDI (CLAA/CLAB) (in kW)?", answer: 150, tol: 0, unit: "kW",
+      explain: "150 kW.", src: "ssp_a6", page: "17", status: "unsicher" },
+    { id: "var-kw-CGLC", topic: "var-motoren", system: "varianten", applies: { engine: ["CGLC"] }, level: 1, type: "number", kind: "Zahlen",
+      q: "Welche Leistung hat dein gewählter Motor, der 2.0 TDI (CGLC) (in kW)?", answer: 130, tol: 0, unit: "kW",
+      explain: "130 kW.", src: "ssp_a6", page: "15", status: "belegt" },
+    { id: "var-nm-CGLC", topic: "var-motoren", system: "varianten", applies: { engine: ["CGLC"] }, level: 2, type: "number", kind: "Zahlen",
+      q: "Welches maximale Drehmoment hat der 2.0 TDI (CGLC) (in Nm)?", answer: 380, tol: 0, unit: "Nm",
+      explain: "380 Nm.", src: "ssp_a6", page: "15", status: "belegt" },
+    { id: "var-kw-CGWB", topic: "var-motoren", system: "varianten", applies: { engine: ["CGWB"] }, level: 1, type: "number", kind: "Zahlen",
+      q: "Welche Leistung hat dein gewählter Motor, der 3.0 TFSI (CGWB) (in kW)?", answer: 220, tol: 0, unit: "kW",
+      explain: "220 kW.", src: "ssp_a6", page: "13", status: "belegt" },
+    { id: "var-nm-CGWB", topic: "var-motoren", system: "varianten", applies: { engine: ["CGWB"] }, level: 2, type: "number", kind: "Zahlen",
+      q: "Welches maximale Drehmoment hat der 3.0 TFSI (CGWB) (in Nm)?", answer: 440, tol: 0, unit: "Nm",
+      explain: "440 Nm.", src: "ssp_a6", page: "13", status: "belegt" },
+    { id: "var-kw-CHVA", topic: "var-motoren", system: "varianten", applies: { engine: ["CHVA"] }, level: 1, type: "number", kind: "Zahlen",
+      q: "Welche Leistung hat dein gewählter Motor, der 2.8 FSI (CHVA) (in kW)?", answer: 150, tol: 0, unit: "kW",
+      explain: "150 kW.", src: "ssp_a6", page: "12–13", status: "belegt" },
+    { id: "var-nm-CHVA", topic: "var-motoren", system: "varianten", applies: { engine: ["CHVA"] }, level: 2, type: "number", kind: "Zahlen",
+      q: "Welches maximale Drehmoment hat der 2.8 FSI (CHVA) (in Nm)?", answer: 280, tol: 0, unit: "Nm",
+      explain: "280 Nm.", src: "ssp_a6", page: "12–13", status: "belegt" },
+    { id: "var-kw-CDNB", topic: "var-motoren", system: "varianten", applies: { engine: ["CDNB"] }, level: 1, type: "number", kind: "Zahlen",
+      q: "Welche Leistung hat dein gewählter Motor, der 2.0 TFSI (CDNB) (in kW)?", answer: 132, tol: 0, unit: "kW",
+      explain: "132 kW.", src: "ssp_a6", page: "11", status: "belegt" },
+    { id: "var-nm-CDNB", topic: "var-motoren", system: "varianten", applies: { engine: ["CDNB"] }, level: 2, type: "number", kind: "Zahlen",
+      q: "Welches maximale Drehmoment hat der 2.0 TFSI (CDNB) (in Nm)?", answer: 320, tol: 0, unit: "Nm",
+      explain: "320 Nm.", src: "ssp_a6", page: "11", status: "belegt" },
+    { id: "var-01", topic: "var-getriebe", system: "varianten", level: 1, type: "mc", kind: "Bauteil",
+      q: "Welches Getriebe arbeitet stufenlos?",
+      options: ["multitronic 0AW", "S tronic 0B5", "8-Stufen-Automatik 0BK", "Schaltgetriebe 0B1"],
+      answer: 0, explain: "Die multitronic ist das stufenlose Getriebe im A6 C7.", src: "ssp_a6", page: "24", status: "belegt" },
+    { id: "var-02", topic: "var-getriebe", system: "varianten", level: 2, type: "mc", kind: "Ursache-Wirkung",
+      q: "Mit welchem Antrieb gibt es die multitronic 0AW?",
+      options: ["Nur mit Frontantrieb", "Nur mit quattro", "Mit beiden", "Nur beim Biturbo"],
+      answer: 0, explain: "Laut SSP ist die 0AW nur für Fahrzeuge mit Frontantrieb vorgesehen.", src: "ssp_a6", page: "24", status: "belegt" },
+    { id: "var-03", topic: "var-getriebe", system: "varianten", level: 2, type: "mc", kind: "Bauteil",
+      q: "Welches Getriebe hat der 3.0 TDI Biturbo?",
+      options: ["8-Stufen-Automatik 0BK", "S tronic 0B5", "multitronic 0AW", "Schaltgetriebe 0B1"],
+      answer: 0, explain: "Der Biturbo ist im A6 C7 nur mit der 0BK kombiniert.", src: "ssp_a6", page: "25", status: "belegt" },
+    { id: "var-04", topic: "var-getriebe", system: "varianten", level: 3, type: "number", kind: "Zahlen",
+      q: "Ab welchem Motordrehmoment (in Nm) ist laut SSP die 0BK vorgesehen? (über …)", answer: 550, tol: 0, unit: "Nm",
+      explain: "Für Motoren mit über 550 Nm.", src: "ssp_a6", page: "24", status: "belegt" },
+    { id: "var-05", topic: "var-getriebe", system: "varianten", level: 3, type: "match", kind: "Bauteil zuordnen",
+      q: "Ordne den Getriebecode der Bauart zu.",
+      pairs: [["0B1", "6-Gang-Schaltgetriebe"], ["0AW", "multitronic (stufenlos)"], ["0B5", "7-Gang S tronic (Doppelkupplung)"], ["0BK", "8-Stufen-Automatik (Wandler)"]],
+      explain: "Getriebeübersicht im SSP.", src: "ssp_a6", page: "24–25", status: "belegt" },
+    { id: "var-06", topic: "var-getriebe", system: "varianten", level: 3, type: "mc", kind: "Bauteil",
+      q: "Für welche Motoren gab es optional den Hinterachsantrieb 0BF mit Sportdifferenzial?",
+      options: ["3.0 TFSI und 3.0 TDI", "2.0 TFSI und 2.0 TDI", "Nur 2.8 FSI", "Für alle Motoren"],
+      answer: 0, explain: "Laut SSP optional für 3.0 TFSI und 3.0 TDI.", src: "ssp_a6", page: "24", status: "belegt" },
+    { id: "var-07", topic: "var-motoren", system: "varianten", level: 2, type: "mc", kind: "Bauteil",
+      q: "Welcher Motor hat 2995 cm³ Hubraum?",
+      options: ["3.0 V6 TFSI (CGWB)", "3.0 V6 TDI", "2.8 V6 FSI", "3.0 TDI Biturbo"],
+      answer: 0, explain: "Der 3.0 TFSI hat 2995 cm³, alle 3.0 TDI haben 2967 cm³.", src: "ssp_a6", page: "13, 17, 19", status: "belegt" },
     { id: "auf-01", topic: "auf-aufbau", system: "aufladung", level: 1, type: "mc", kind: "Bauteil",
       q: "Wie ist die Aufladung beim 3.0 TDI Biturbo (CGQB) aufgebaut?",
       options: ["Zwei Turbolader in Reihe (zweistufig)", "Zwei gleiche Turbolader parallel, je einer pro Zylinderbank", "Ein Turbolader plus elektrischer Verdichter", "Ein Kompressor plus ein Turbolader"],
