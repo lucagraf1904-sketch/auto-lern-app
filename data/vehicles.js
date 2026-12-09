@@ -4,3 +4,4 @@ window.VEHICLE_FILES = [
   "data/audi-a6-c7.js"
 ];
 window.DEFAULT_FAVORITE = "audi-a6-c7";
+window.EXPLORE_FILES = ["data/explore-audi-a6-c7.js"];

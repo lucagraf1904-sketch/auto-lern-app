@@ -6,94 +6,164 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="AutoLernen">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Auto-Lern-App</title>
-<meta name="claude:search" content="Lern-Quiz zur Fahrzeugtechnik eines Autos, hier Audi A6 C7 mit 3.0 TDI Biturbo. Man wählt Motor- und Getriebevariante und eine Schwierigkeitsstufe und beantwortet Fragen zu Abläufen, Ursache und Wirkung, Fehlersuche, Bauteilen und Grenzwerten. Jede Frage zeigt ihre Quelle und ob sie belegt oder unsicher ist; ein Button öffnet eine ausführliche Erklärung. Eine Abdeckungsliste zeigt den Lernfortschritt je Fahrzeugsystem.">
-<meta name="theme-color" content="#141517">
+<meta name="claude:search" content="Lern-App zur Fahrzeugtechnik im Stil moderner Lernkarten-Apps: Startseite mit Tagesziel und Serie, Quiz und Karteikarten, Fortschritt je Fahrzeugsystem, Statistik und Garage. Zu manchen Systemen gibt es einen Erlebnis-Modus mit antippbarem Schema, Regler zum Ausprobieren und Schritt-für-Schritt-Abläufen. Jede Frage hat Erklärung, Quelle und den Vermerk belegt oder unsicher.">
+<meta name="theme-color" content="#f6f5fc" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14122a" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script>{const st=matchMedia&&(matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches||matchMedia("(display-mode: minimal-ui)").matches)||navigator.standalone===true;let fr=false;try{fr=self!==top}catch(e){fr=true}if(!st&&!fr&&location.hash!=="#browser")document.documentElement.dataset.gate="1"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: sachlich, werkstattnah, wie ein gutes Messgerät
-   IDEA: Prüfstand-Anzeige: Skala, Zeiger, klare Ablesewerte
-   PICTURE: das Quiz selbst; oben eine Drehzahl-Skala als Gesamtfortschritt
-   COLOUR and TYPE: Aluminium, Schwarz, Signal-Orange; Geist 500/700
-   LAYOUT: eine ruhige Spalte, Reiter oben, Karten nur wo nötig */
-:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--panel:light-dark(#f7f7f8,#1d1f22);--ink:light-dark(#111214,#ecedef);--mute:light-dark(#5b5f66,#a0a4ab);--line:light-dark(#c9ccd1,#33363b);--acc:#ff4f00;--ok:light-dark(#1a7f37,#4cc26a);--bad:light-dark(#c62828,#ff6b6b);--warn:light-dark(#8a5a00,#f2b544)}
+/* VOICE: freundlich, motivierend, wie eine moderne Lernkarten-App
+   IDEA: Lernpfad mit Tagesziel-Ring und Serie; Systeme zum Erleben, dann Quiz
+   PICTURE: Tagesziel-Ring, Systemkarten, antippbare Schemata
+   COLOUR and TYPE: helles Violett-Grau, Violett als Akzent, Bernstein für die Serie; Nunito
+   LAYOUT: eine Spalte, Bottom-Navigation, Lern- und Erlebnisansicht im Vollbild */
+:root{color-scheme:light dark;--bg:light-dark(#f6f5fc,#14122a);--card:light-dark(#fff,#201d3c);--ink:light-dark(#1d1a36,#f1f0fb);--mute:light-dark(#6c6a88,#a9a6c9);--line:light-dark(#e6e3f4,#322f55);--acc:#6c47ff;--acc-s:light-dark(#ece8ff,#2d2760);--flame:#ff9f1c;--ok:light-dark(#12a150,#4cd68a);--ok-s:light-dark(#e3f7ec,#16382a);--bad:light-dark(#e5484d,#ff7b7f);--bad-s:light-dark(#fdeaea,#3d1f2a);--warn:light-dark(#9a6200,#f4bd5a);--blue:#3b82f6;--blue-s:light-dark(#e3eeff,#1c2b4f);--teal-s:light-dark(#dcf6f1,#15352f);--amb-s:light-dark(#fff1d6,#40321a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent}
-#gate{display:none;max-width:560px;margin:auto;padding:28px max(5vw,16px)}
-[data-gate="1"] header,[data-gate="1"] main{display:none}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#gate{display:none;max-width:560px;margin:auto;padding:max(28px,env(safe-area-inset-top)) 20px 28px}
+[data-gate="1"] #app,[data-gate="1"] #study,[data-gate="1"] #explore,[data-gate="1"] .dlgov{display:none!important}
 [data-gate="1"] #gate{display:block}
-#gate ol{padding-left:1.3em;margin:8px 0 18px}#gate li{margin:6px 0}
-#gate h2{margin-top:22px}
-header{padding:20px max(5vw,16px) 8px;max-width:820px;margin:auto}
-h1{font-size:clamp(26px,5vw,36px);line-height:1.05;margin:0 0 4px;font-weight:700;text-wrap:balance}
-h2{font-size:20px;margin:0 0 10px}
-.sub{color:var(--mute);margin:0}
-main{max-width:820px;margin:auto;padding:0 max(5vw,16px) 48px}
-nav{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 18px}
-nav button,.btn{font:inherit;font-weight:500;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
-nav button[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
-button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
-label{display:block;font-weight:500;margin:12px 0 6px}
-select,input{font:inherit;font-size:16px;width:100%;min-height:44px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
-.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.seg button{font:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
-.seg button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc);font-weight:700}
-.note{font-size:14px;color:var(--mute);margin:8px 0 0}
-.scale{position:relative;height:56px;margin:8px 0 4px}
-.scale .track{position:absolute;left:0;right:0;bottom:14px;height:2px;background:var(--ink)}
-.scale .tick{position:absolute;bottom:14px;width:1px;background:var(--ink)}
-.scale .ptr{position:absolute;bottom:8px;width:3px;height:40px;background:var(--acc);transition:left .6s}
-.scale .lab{position:absolute;bottom:-6px;font-size:13px;color:var(--mute);transform:translateX(-50%)}
-.read{font-size:40px;font-weight:700;line-height:1}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.sys{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-top:1px solid var(--line)}
-.sys:first-child{border-top:0}
-.bar{grid-column:1/-1;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--acc)}
-.grp{font-size:13px;color:var(--mute);margin:18px 0 0;font-weight:500}
-.cnt{font-size:14px;color:var(--mute);white-space:nowrap;text-align:right}
-.badge{display:inline-block;font-size:13px;padding:2px 8px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
-.b-ok{color:var(--ok)}.b-un{color:var(--warn)}
-.q{font-size:20px;font-weight:500;line-height:1.35;margin:10px 0 14px}
-.opt{display:block;width:100%;text-align:left;font:inherit;min-height:48px;padding:10px 14px;margin:6px 0;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
-.opt.sel{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
-.opt.right{border-color:var(--ok);box-shadow:inset 0 0 0 2px var(--ok)}
-.opt.wrong{border-color:var(--bad);box-shadow:inset 0 0 0 2px var(--bad)}
-.opt .n{display:inline-block;width:1.6em;font-weight:700;color:var(--acc)}
-.mrow{display:grid;grid-template-columns:5em minmax(0,1fr);gap:10px;align-items:center;margin:6px 0}
-.mrow b{font-variant-numeric:tabular-nums}
-.fb{margin-top:14px;padding:12px 14px;border-radius:8px;border-left:4px solid var(--ok);background:var(--bg)}
-.fb.no{border-left-color:var(--bad)}
-.src{font-size:14px;color:var(--mute);margin-top:8px}
-.src a{color:inherit}
-.meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--mute)}
-.empty{color:var(--mute);padding:8px 0}
-.garage{display:grid;gap:8px;margin-bottom:8px}
-.car{display:grid;grid-template-columns:minmax(0,1fr) 48px;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
-.car.on{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
-.car .pick{font:inherit;text-align:left;background:none;border:0;color:var(--ink);padding:10px 14px;min-height:52px;cursor:pointer}
-.car .pick small{display:block;color:var(--mute);font-size:13px}
-.car .star{font-size:22px;background:none;border:0;min-height:48px;cursor:pointer;color:var(--mute)}
-.car .star[aria-pressed=true]{color:var(--acc)}
-.ov{position:fixed;inset:0;background:rgb(0 0 0/.55);display:flex;align-items:flex-end;justify-content:center;z-index:10;padding:12px}
-.ov[hidden]{display:none}
-.dlg{background:var(--panel);color:var(--ink);border-radius:14px;max-width:720px;width:100%;max-height:88vh;overflow:auto;padding:20px;border:1px solid var(--line)}
-@media(min-width:700px){.ov{align-items:center}}
-.dlg h3{font-size:20px;margin:0 0 10px;line-height:1.2}
-.sol{padding:10px 12px;border-left:4px solid var(--acc);background:var(--bg);border-radius:6px;margin:0 0 14px}
-.part{margin:0 0 12px}
-.part .badge{margin-right:6px}
-@media (prefers-reduced-motion:reduce){.scale .ptr{transition:none}}
-@media(max-width:600px){.q{font-size:18px}.read{font-size:32px}}
+#gate ol{padding-left:1.3em;margin:8px 0 18px}#gate li{margin:6px 0}#gate h2{margin-top:22px}
+h1{font-size:28px;line-height:1.1;margin:0 0 6px;font-weight:800;text-wrap:balance}
+h2{font-size:19px;margin:0 0 10px;font-weight:800}
+h3{font-size:17px;margin:0 0 6px;font-weight:800}
+.sub,.note{color:var(--mute);margin:0}.note{font-size:14px;margin-top:8px}
+#app{display:flex;flex-direction:column;min-height:100dvh;max-width:640px;margin:auto}
+#screens{flex:1;padding:max(16px,env(safe-area-inset-top)) 18px 24px}
+.scr[hidden]{display:none}
+.card{background:var(--card);border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:0 1px 0 var(--line),0 8px 24px -16px rgb(60 40 140/.35)}
+.btn{min-height:50px;padding:10px 20px;border-radius:16px;border:2px solid var(--line);background:var(--card);font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 4px 0 rgb(0 0 0/.18)}
+.btn.pri:active{transform:translateY(2px);box-shadow:0 2px 0 rgb(0 0 0/.18)}
+.btn.full{width:100%}.btn[disabled]{opacity:.45}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:4px 14px;border-radius:99px;background:var(--card);border:2px solid var(--line);font-weight:800;font-size:15px}
+.chip.flame{color:var(--flame);border-color:color-mix(in srgb,var(--flame) 40%,var(--line))}
+.chip svg{width:18px;height:18px}
+.veh{max-width:64%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;line-height:1.9}
+.ringrow{display:flex;gap:16px;align-items:center}
+.ring{position:relative;width:104px;height:104px;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .t{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:20px;text-align:center;line-height:1.1}
+.ring .t small{display:block;font-size:12px;color:var(--mute);font-weight:700}
+.seg{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:6px;background:var(--acc-s);padding:5px;border-radius:16px;margin:8px 0 14px}
+.seg button{border:0;background:none;min-height:42px;border-radius:12px;font-weight:800;font-size:15px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--acc);box-shadow:0 2px 8px -2px rgb(60 40 140/.4)}
+.lbl{font-weight:800;font-size:14px;color:var(--mute);margin:14px 2px 6px}
+.sys{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:0;border-radius:18px;padding:12px 14px;margin-bottom:10px;box-shadow:0 1px 0 var(--line)}
+.sys[disabled]{opacity:.55}
+.sys .ic{width:48px;height:48px;border-radius:14px;background:var(--acc-s);color:var(--acc);display:grid;place-items:center;font-weight:800}
+.sys b{display:block;line-height:1.25}
+.sys small{color:var(--mute);font-size:13px}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:4px;transition:width .5s}
+.go{color:var(--acc);font-weight:800;font-size:14px}
+.tag{display:inline-block;font-size:11px;font-weight:800;padding:1px 8px;border-radius:99px;background:var(--acc);color:#fff;margin-left:6px;vertical-align:middle}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:110px;margin-top:8px}
+.week div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%;font-size:12px;color:var(--mute);font-weight:700}
+.week i{display:block;width:100%;max-width:28px;background:var(--acc);border-radius:8px 8px 4px 4px;min-height:4px}
+.week i.z{background:var(--line)}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--card);border-radius:18px;padding:14px 10px;text-align:center}
+.kpi b{display:block;font-size:24px;line-height:1.1}
+.kpi small{color:var(--mute);font-size:12px;font-weight:700}
+.car{display:grid;grid-template-columns:minmax(0,1fr) 48px;align-items:center;border:2px solid var(--line);border-radius:16px;margin-bottom:8px}
+.car.on{border-color:var(--acc);background:var(--acc-s)}
+.car .pick{background:none;border:0;text-align:left;padding:10px 14px;min-height:56px;font-weight:800}
+.car .pick small{display:block;color:var(--mute);font-weight:600;font-size:13px}
+.car .star{background:none;border:0;font-size:24px;min-height:48px;color:var(--mute)}
+.car .star[aria-pressed=true]{color:var(--flame)}
+label.l{display:block;font-weight:800;margin:14px 2px 6px;font-size:14px;color:var(--mute)}
+select{width:100%;min-height:50px;padding:8px 12px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-size:16px;font-weight:700}
+nav#tabs{position:sticky;bottom:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav#tabs button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:54px;font-size:12px;font-weight:800;color:var(--mute);border-radius:14px}
+nav#tabs button svg{width:26px;height:26px}
+nav#tabs button[aria-current=true]{color:var(--acc)}
+/* Vollbild-Ansichten */
+#study,#explore{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;z-index:5;max-width:640px;margin:auto}
+#study[hidden],#explore[hidden]{display:none}
+.sh{display:flex;align-items:center;gap:12px;padding:max(14px,env(safe-area-inset-top)) 16px 10px}
+.sh .x{width:44px;height:44px;flex:none;border-radius:14px;border:0;background:var(--card);display:grid;place-items:center}
+.sh .x svg{width:22px;height:22px}
+.sh .pb{flex:1;height:12px;background:var(--line);border-radius:6px;overflow:hidden}
+.sh .pb i{display:block;height:100%;background:var(--acc);border-radius:6px;transition:width .4s}
+.sh .ct{font-weight:800;font-size:14px;color:var(--mute);min-width:3.2em;text-align:right}
+.sh .ttl{flex:1;font-weight:800;font-size:17px;line-height:1.2}
+#sbody,#xbody{flex:1;overflow:auto;padding:6px 18px 18px}
+#sfoot,#xfoot{padding:12px 18px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--card);display:grid;gap:10px}
+#sfoot.ok{background:var(--ok-s);border-color:transparent}#sfoot.no{background:var(--bad-s);border-color:transparent}
+.fbt{font-weight:800;font-size:18px}.ok .fbt{color:var(--ok)}.no .fbt{color:var(--bad)}
+.fbx{font-size:15px;max-height:26vh;overflow:auto}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
+.meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mute);font-weight:700}
+.badge{display:inline-block;font-size:12px;padding:2px 10px;border-radius:99px;font-weight:800;white-space:nowrap}
+.b-ok{background:var(--ok-s);color:var(--ok)}.b-un{background:color-mix(in srgb,var(--flame) 18%,transparent);color:var(--warn)}
+.q{font-size:21px;font-weight:800;line-height:1.3;margin:12px 0 16px}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;min-height:56px;padding:12px 14px;margin:0 0 10px;border-radius:16px;border:2px solid var(--line);background:var(--card);font-weight:700}
+.opt .n{flex:none;width:30px;height:30px;border-radius:10px;border:2px solid var(--line);display:grid;place-items:center;font-size:14px;font-weight:800;color:var(--mute)}
+.opt.sel{border-color:var(--acc);background:var(--acc-s)}.opt.sel .n{background:var(--acc);border-color:var(--acc);color:#fff}
+.opt.right{border-color:var(--ok);background:var(--ok-s)}.opt.wrong{border-color:var(--bad);background:var(--bad-s)}
+.mrow{display:grid;gap:6px;margin:0 0 12px}.mrow b{font-size:15px}
+input.num{width:100%;min-height:56px;font-size:22px;font-weight:800;text-align:center;border-radius:16px;border:2px solid var(--line);background:var(--card)}
+.flip{background:var(--card);border-radius:24px;padding:22px;min-height:240px;display:flex;flex-direction:column;justify-content:center;box-shadow:0 10px 30px -18px rgb(60 40 140/.5);border:2px solid var(--line)}
+.flip.back{border-color:var(--acc)}
+.sol{font-weight:800;font-size:19px;margin:0 0 10px;color:var(--acc)}
+.sum{text-align:center;padding-top:24px}
+.sum .ring{margin:0 auto 14px;width:140px;height:140px}
+.dlgov{position:fixed;inset:0;background:rgb(10 8 30/.55);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.dlgov[hidden]{display:none}
+.dlg{background:var(--card);color:var(--ink);border-radius:24px 24px 0 0;max-width:640px;width:100%;max-height:88dvh;overflow:auto;padding:20px 20px calc(20px + env(safe-area-inset-bottom))}
+.dlg h3{font-size:21px;margin:0 0 10px;line-height:1.2}
+.dlg .sol2{padding:12px 14px;border-radius:14px;background:var(--acc-s);margin:0 0 14px}
+.dlg .btn{margin-top:8px}
+.part{margin:0 0 12px}.part .badge{margin-right:6px}
+.src{font-size:13px;color:var(--mute);margin-top:8px}.src a{color:inherit}
+.empty{color:var(--mute);text-align:center;padding:22px 8px}
+#toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:700;z-index:30;max-width:90vw;text-align:center}
+#toast[hidden]{display:none}
+/* Erlebnis-Modus */
+.xcard{background:var(--card);border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:0 1px 0 var(--line)}
+.xsvg svg{width:100%;height:auto;display:block;max-height:360px}
+.xn{cursor:pointer;outline:none}
+.xn rect{fill:var(--line);stroke:var(--mute);stroke-width:1.5;transition:opacity .2s}
+.xn text{fill:var(--ink);font-size:11px;font-weight:700;pointer-events:none}
+.xn.c-hp rect{fill:var(--acc-s);stroke:var(--acc)}
+.xn.c-lp rect{fill:var(--blue-s);stroke:var(--blue)}
+.xn.c-cool rect{fill:var(--teal-s);stroke:#14b8a6}
+.xn.c-val rect{fill:var(--amb-s);stroke:var(--flame)}
+.xn.c-air rect{fill:var(--bg);stroke:var(--mute);stroke-dasharray:4 3}
+.xn.on rect{stroke-width:4;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--acc) 60%,transparent))}
+.xn:focus-visible rect{stroke:var(--ink);stroke-width:3}
+.xp{fill:none;stroke:var(--mute);stroke-width:2.2;marker-end:url(#ah)}
+.xp.dash{stroke-dasharray:5 4}
+.xp.on{stroke:var(--acc);stroke-width:3.4;marker-end:url(#ahon)}
+.dim{opacity:.3}
+.xinfo{background:var(--acc-s);border-radius:14px;padding:12px 14px;margin-top:12px;font-size:15px}
+.xinfo h3{margin-bottom:4px}
+.xrange{width:100%;accent-color:var(--acc);height:36px;margin:6px 0}
+.xval{font-weight:800;font-size:22px;color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+.chips button{min-width:48px;min-height:44px;padding:6px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-weight:800}
+.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.xres{margin-top:10px}
+.facts{margin:10px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:14px}
+.facts dt{color:var(--mute);font-weight:700}.facts dd{margin:0;font-weight:800}
+.meter{margin:10px 0}.meter .mt{display:flex;justify-content:space-between;font-weight:800;font-size:14px}
+.meter .mb{height:14px;background:var(--line);border-radius:7px;overflow:hidden;margin-top:4px}.meter .mb i{display:block;height:100%;background:var(--acc);border-radius:7px;transition:width .5s}
+.dots{display:flex;gap:6px;justify-content:center;margin:10px 0 4px}.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--acc);width:22px;border-radius:4px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(min-width:700px){.dlgov{align-items:center}.dlg{border-radius:24px}}
 </style>
 </head>
 <body>
@@ -107,186 +177,247 @@ select,input{font:inherit;font-size:16px;width:100%;min-height:44px;padding:8px 
   <ol><li>Öffne diese Seite in Safari. In anderen Browsern fehlt die Funktion teils.</li><li>Tippe auf Teilen (Quadrat mit Pfeil nach oben).</li><li>Wähle „Zum Home-Bildschirm“ und tippe auf „Hinzufügen“.</li><li>Öffne die App über das neue Symbol.</li></ol>
   <p class="note" id="instdone" hidden>Installiert? Dann schließe diese Seite und öffne die App vom Startbildschirm.</p>
 </section>
-<header>
-  <h1>Fahrzeugtechnik lernen</h1>
-  <p class="sub" id="vname">Lädt …</p>
-</header>
-<main>
-  <nav id="nav" aria-label="Bereiche">
-    <button data-v="start">Einstellungen</button>
-    <button data-v="quiz">Quiz</button>
-    <button data-v="cov">Abdeckung</button>
+
+<div id="app">
+  <main id="screens">
+    <section class="scr" id="s-home" hidden></section>
+    <section class="scr" id="s-sys" hidden></section>
+    <section class="scr" id="s-stat" hidden></section>
+    <section class="scr" id="s-me" hidden></section>
+  </main>
+  <nav id="tabs" aria-label="Hauptnavigation">
+    <button data-t="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>Lernen</button>
+    <button data-t="sys"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>Systeme</button>
+    <button data-t="stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>Statistik</button>
+    <button data-t="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14l-1.5-5.5A2 2 0 0 0 15.6 10H8.4a2 2 0 0 0-1.9 1.5z"/><circle cx="8" cy="17" r="1.6"/><circle cx="16" cy="17" r="1.6"/></svg>Garage</button>
   </nav>
+</div>
 
-  <section id="v-start" hidden>
-    <div class="panel">
-      <h2>Fortschritt gesamt</h2>
-      <div class="row"><span class="read" id="pct">0 %</span><span class="note" id="pctnote"></span></div>
-      <div class="scale" id="scale" aria-hidden="true"></div>
-    </div>
-    <div class="panel">
-      <h2>Schwierigkeit</h2>
-      <div class="seg" id="lvl">
-        <button data-l="1">Einsteiger</button><button data-l="2">Fortgeschritten</button><button data-l="3">Profi</button>
-      </div>
-    </div>
-    <div class="panel">
-      <h2>Garage</h2>
-      <div id="garage" class="garage"></div>
-      <div class="row" style="margin-top:12px" id="presets"></div>
-      <p class="note" id="presetnote"></p>
-      <label for="fuel">Kraftstoff</label><select id="fuel"></select>
-      <label for="eng">Motor</label><select id="eng"></select>
-      <label for="gb">Getriebe</label><select id="gb"></select>
-      <p class="note" id="cfgnote"></p>
-    </div>
-    <button class="btn pri" id="go">Quiz starten</button>
-  </section>
+<section id="study" hidden aria-label="Lernansicht">
+  <div class="sh"><button class="x" id="sx" aria-label="Beenden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="pb"><i id="spb"></i></div><span class="ct" id="sct"></span></div>
+  <div id="sbody"></div>
+  <div id="sfoot"></div>
+</section>
 
-  <section id="v-quiz" hidden>
-    <div class="panel">
-      <label for="qsys" style="margin-top:0">System</label>
-      <select id="qsys"></select>
-      <div class="row" style="margin-top:12px">
-        <label style="margin:0;display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="onlyopen" style="width:22px;min-height:22px"> nur noch nicht gekonnte Fragen</label>
-      </div>
-    </div>
-    <div class="panel" id="qbox"></div>
-  </section>
+<section id="explore" hidden aria-label="Erlebnis-Modus">
+  <div class="sh"><button class="x" id="xx" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="ttl" id="xttl"></span></div>
+  <div id="xbody"></div>
+  <div id="xfoot"></div>
+</section>
 
-  <section id="v-cov" hidden>
-    <div class="panel">
-      <h2>Abdeckung je System</h2>
-      <p class="note">Gezeigt werden nur Systeme, die zur gewählten Konfiguration passen. „gekonnt“ heißt: zuletzt richtig beantwortet, über alle Stufen.</p>
-      <div id="covlist"></div>
-    </div>
-    <button class="btn" id="reset">Fortschritt zurücksetzen</button>
-    <p class="note" id="resetnote"></p>
-  </section>
-</main>
+<div class="dlgov" id="sheet" hidden><div class="dlg" role="dialog" aria-modal="true" id="sheetc"></div></div>
+<div class="dlgov" id="ov" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgt"><div id="dlgc"></div><button class="btn pri full" id="dlgclose">Verstanden</button></div></div>
+<div id="toast" hidden></div>
 
-<div class="ov" id="ov" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgt"><div id="dlgc"></div><div class="row" style="margin-top:8px"><button class="btn pri" id="dlgclose">Verstanden</button></div></div></div>
 <script src="data/vehicles.js"></script>
 <script>
 {
 const loadAll=(files,done)=>{let i=0;const nx=()=>{if(i>=files.length)return done();const t=document.createElement('script');t.src=files[i++];t.onload=nx;t.onerror=nx;document.body.appendChild(t)};nx()};
-loadAll(window.VEHICLE_FILES||[],()=>{
+loadAll([...(window.VEHICLE_FILES||[]),...(window.EXPLORE_FILES||[])],()=>{
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LV={1:'Einsteiger',2:'Fortgeschritten',3:'Profi'};
 const KEY='autolern.v1';
-let S={veh:null,fav:null,cfg:{},cfgs:{},level:1,stats:{},view:'start'};
+let S={veh:null,fav:null,cfg:{},cfgs:{},level:1,stats:{},tab:'home',days:{},goal:10,mode:'quiz',qsys:null,seen:{}};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+if(!['home','sys','stat','me'].includes(S.tab))S.tab='home';
+if(!S.days||typeof S.days!=='object')S.days={};
+if(!S.seen||typeof S.seen!=='object')S.seen={};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-/* Migration aus Version 1: Fortschritt ohne Fahrzeug-Präfix gehörte zum A6 */
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 for(const k of Object.keys(S.stats))if(!k.includes(':')){S.stats['audi-a6-c7:'+k]=S.stats[k];delete S.stats[k]}
 if(S.cfg&&S.cfg.fuel&&!S.cfgs[S.veh||'audi-a6-c7'])S.cfgs[S.veh||'audi-a6-c7']=S.cfg;
 const VS=window.VEHICLES||[];
 if(!S.fav||!VS.some(v=>v.id===S.fav))S.fav=window.DEFAULT_FAVORITE;
 let V=VS.find(v=>v.id===S.veh)||VS.find(v=>v.id===S.fav)||VS[0];
-if(!V){$('#vname').textContent='Keine Fahrzeugdaten gefunden.';}
-const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-
-function initCfg(){
-  S.veh=V.id;
-  const p=V.presets[0];
-  if(!S.cfgs[V.id])S.cfgs[V.id]={fuel:p.fuel,engine:p.engine,gearbox:p.gearbox};
-  S.cfg=S.cfgs[V.id];
-}
+if(!V){document.body.insertAdjacentHTML('afterbegin','<p style="padding:24px">Keine Fahrzeugdaten gefunden.</p>');return}
+function initCfg(){S.veh=V.id;const p=V.presets[0];if(!S.cfgs[V.id])S.cfgs[V.id]={fuel:p.fuel,engine:p.engine,gearbox:p.gearbox};S.cfg=S.cfgs[V.id]}
+initCfg();
+const setCfg=o=>{S.cfg=S.cfgs[V.id]=o};
 const fits=a=>!a||((!a.fuel||a.fuel.includes(S.cfg.fuel))&&(!a.engine||a.engine.includes(S.cfg.engine))&&(!a.gearbox||a.gearbox.includes(S.cfg.gearbox)));
 const sysList=()=>V.systems.filter(s=>fits(s.applies));
 const sysQs=id=>{const s=V.systems.find(x=>x.id===id);return V.questions.filter(q=>q.system===id&&fits(s&&s.applies)&&fits(q.applies))};
+const EX=()=>(window.EXPLORE||{})[V.id]||{};
+const hasEx=id=>!!EX()[id];
 const sk=q=>V.id+':'+q.id;
 const known=q=>S.stats[sk(q)]&&S.stats[sk(q)].last===true;
-const setCfg=o=>{S.cfg=S.cfgs[V.id]=o};
+const dkey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>S.days[dkey(new Date())]||{n:0,ok:0};
+function streak(){let c=0;const d=new Date();if(!(S.days[dkey(d)]&&S.days[dkey(d)].n>0))d.setDate(d.getDate()-1);while(S.days[dkey(d)]&&S.days[dkey(d)].n>0){c++;d.setDate(d.getDate()-1)}return c}
+function record(q,ok){
+  const st=S.stats[sk(q)]||{ok:0,bad:0};st[ok?'ok':'bad']++;st.last=ok;S.stats[sk(q)]=st;
+  const k=dkey(new Date());const dd=S.days[k]||{n:0,ok:0};dd.n++;if(ok)dd.ok++;S.days[k]=dd;save();
+}
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)}
+const FLAME='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-9z"/></svg>';
+function ring(frac,txt,sub,size){
+  const r=40,c=2*Math.PI*r,f=Math.max(0,Math.min(1,frac));
+  return `<div class="ring" style="${size?`width:${size}px;height:${size}px`:''}"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--line)" stroke-width="10"/><circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--acc)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(c*f).toFixed(1)} ${c.toFixed(1)}"/></svg><div class="t"><span>${txt}${sub?`<small>${sub}</small>`:''}</span></div></div>`;
+}
+const allQs=()=>sysList().flatMap(s=>sysQs(s.id));
+const initials=n=>n.replace(/[^A-Za-zÄÖÜäöü0-9 ]/g,'').split(' ').filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('');
+const badge=st=>`<span class="badge ${st==='belegt'?'b-ok':'b-un'}">${esc(st)}</span>`;
+const srcLine=(srcId,page)=>{const s=V.sources[srcId];return s?`<div class="src">Quelle: <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>${page?`, S. ${esc(page)}`:''}</div>`:''};
 
-function renderCfg(){
-  $('#vname').textContent=V.name;
+/* ---------- Startseite ---------- */
+function sysCard(s,q){
+  const k=q.filter(known).length,pc=q.length?k/q.length*100:0,ex=hasEx(s.id);
+  return `<button class="sys" data-open="${esc(s.id)}" ${(q.length||ex)?'':'disabled'}><span class="ic">${esc(initials(s.name))}</span><span><b>${esc(s.name)}${ex?'<span class="tag">Erleben</span>':''}</b><small>${q.length?`${k} von ${q.length} gekonnt`:'Noch keine Fragen'}</small><div class="bar"><i style="width:${pc}%"></i></div></span><span class="go">${(q.length||ex)?'Öffnen':''}</span></button>`;
+}
+function rHome(){
+  const t=today(),goal=S.goal||10,qs=allQs(),k=qs.filter(known).length,pc=qs.length?Math.round(k/qs.length*100):0;
+  const withQ=sysList().filter(s=>sysQs(s.id).length||hasEx(s.id));
+  const rank=withQ.map(s=>{const q=sysQs(s.id);return{s,q,r:q.length?q.filter(known).length/q.length:0,e:hasEx(s.id)&&!S.seen[V.id+':'+s.id]?-1:0}}).sort((a,b)=>(a.r+a.e)-(b.r+b.e)).slice(0,3);
+  const done=t.n>=goal;
+  $('#s-home').innerHTML=`
+  <div class="top"><button class="chip veh" data-go="me" aria-label="Fahrzeug wechseln">${esc(V.name)}</button><span class="chip flame">${FLAME}${streak()}</span></div>
+  <div class="card"><div class="ringrow">${ring(t.n/goal,`${Math.min(t.n,goal)}/${goal}`,'heute')}<div><h2 style="margin:0 0 4px">${done?'Tagesziel geschafft':'Tagesziel'}</h2><p class="sub">${done?'Stark. Mach weiter, wenn du Lust hast.':`Noch ${goal-t.n} Fragen bis zum Ziel.`}</p></div></div>
+  <button class="btn pri full" data-start="${esc(S.qsys||'all')}" style="margin-top:16px">${S.qsys&&S.qsys!=='all'?'Weiterlernen':'Los geht’s'}</button></div>
+  <div class="lbl">Lernmodus</div>
+  <div class="seg" style="--n:2"><button data-m="quiz" aria-pressed="${S.mode==='quiz'}">Quiz</button><button data-m="cards" aria-pressed="${S.mode==='cards'}">Karteikarten</button></div>
+  <div class="lbl">Schwierigkeit</div>
+  <div class="seg">${[1,2,3].map(l=>`<button data-l="${l}" aria-pressed="${S.level===l}">${LV[l]}</button>`).join('')}</div>
+  <div class="lbl">Als Nächstes: erst erleben, dann abfragen</div>
+  ${rank.length?rank.map(x=>sysCard(x.s,x.q)).join(''):'<p class="empty">Für diese Konfiguration gibt es noch keine Inhalte.</p>'}
+  <button class="btn full" data-start="all">Alle Systeme mischen</button>
+  <p class="note" style="text-align:center">Gesamt gekonnt: ${k} von ${qs.length} Fragen (${pc} %)</p>`;
+}
+function rSys(){
+  let h='',g='';const list=sysList(),n=list.filter(s=>sysQs(s.id).length).length,e=list.filter(s=>hasEx(s.id)).length;
+  h+=`<h1>Systeme</h1><p class="sub">${n} von ${list.length} Systemen haben Fragen, ${e} davon zum Erleben mit Schema und Regler. Der Rest folgt.</p>`;
+  for(const s of list){if(s.group!==g){g=s.group;h+=`<div class="lbl">${esc(g)}</div>`}h+=sysCard(s,sysQs(s.id))}
+  $('#s-sys').innerHTML=h;
+}
+function rStat(){
+  const qs=allQs();let ok=0,bad=0;
+  for(const q of qs){const s=S.stats[sk(q)];if(s){ok+=s.ok;bad+=s.bad}}
+  const acc=ok+bad?Math.round(ok/(ok+bad)*100):0;
+  const days=[];const d=new Date();d.setDate(d.getDate()-6);
+  for(let i=0;i<7;i++){days.push({k:dkey(d),l:['So','Mo','Di','Mi','Do','Fr','Sa'][d.getDay()]});d.setDate(d.getDate()+1)}
+  const mx=Math.max(1,...days.map(x=>(S.days[x.k]||{n:0}).n));
+  const lv=[1,2,3].map(l=>{const q=qs.filter(x=>x.level===l);const k=q.filter(known).length;return`<div style="margin:10px 0"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b>${LV[l]}</b><span class="note" style="margin:0">${k} von ${q.length}</span></div><div class="bar"><i style="width:${q.length?k/q.length*100:0}%"></i></div></div>`}).join('');
+  const weak=sysList().map(s=>{const q=sysQs(s.id).filter(x=>S.stats[sk(x)]);const b=q.filter(x=>!known(x)).length;return{s,b}}).filter(x=>x.b>0).sort((a,b)=>b.b-a.b).slice(0,4);
+  $('#s-stat').innerHTML=`<h1>Statistik</h1>
+  <div class="kpis"><div class="kpi"><b style="color:var(--flame)">${streak()}</b><small>Tage in Folge</small></div><div class="kpi"><b>${ok+bad}</b><small>Antworten</small></div><div class="kpi"><b>${acc} %</b><small>Trefferquote</small></div></div>
+  <div class="card"><h2>Letzte 7 Tage</h2><div class="week">${days.map(x=>{const n=(S.days[x.k]||{n:0}).n;return`<div><span>${n||''}</span><i class="${n?'':'z'}" style="height:${Math.max(4,n/mx*70)}px"></i>${x.l}</div>`}).join('')}</div></div>
+  <div class="card"><h2>Fortschritt nach Stufe</h2>${lv}</div>
+  <div class="card"><h2>Zum Wiederholen</h2>${weak.length?weak.map(x=>`<button class="sys" data-open="${esc(x.s.id)}" style="box-shadow:none;background:var(--bg)"><span class="ic">${x.b}</span><span><b>${esc(x.s.name)}</b><small>${x.b} Fragen noch nicht gekonnt</small></span><span class="go">Üben</span></button>`).join(''):'<p class="empty">Noch nichts zu wiederholen. Beantworte ein paar Fragen, dann erscheinen hier deine Schwachstellen.</p>'}</div>`;
+}
+function rMe(){
   const list=VS.slice().sort((a,b)=>(b.id===S.fav)-(a.id===S.fav)||String(a.brand).localeCompare(String(b.brand))||a.name.localeCompare(b.name));
-  $('#garage').innerHTML=list.map(v=>`<div class="car${v.id===V.id?' on':''}"><button class="pick" data-v="${esc(v.id)}">${esc(v.name)}<small>${v.id===S.fav?'Favorit · ':''}${esc(v.brand||'')}${v.years?' · '+esc(v.years):''}</small></button><button class="star" data-f="${esc(v.id)}" aria-pressed="${v.id===S.fav}" aria-label="Als Favorit markieren">${v.id===S.fav?'★':'☆'}</button></div>`).join('')+(VS.length<2?'<p class="note">Weitere Fahrzeuge folgen. Der Favorit wird beim Start automatisch gewählt.</p>':'');
-  $('#presets').innerHTML=V.presets.map(p=>`<button class="btn" data-p="${esc(p.id)}">${esc(p.label)}</button>`).join('');
-  const p=V.presets.find(p=>p.fuel===S.cfg.fuel&&p.engine===S.cfg.engine&&p.gearbox===S.cfg.gearbox);
-  $('#presetnote').textContent=p?p.note:'Eigene Konfiguration.';
-  $('#fuel').innerHTML=V.fuels.map(f=>`<option value="${esc(f.id)}"${f.id===S.cfg.fuel?' selected':''}>${esc(f.label)}</option>`).join('');
   const engs=V.engines.filter(e=>e.fuel===S.cfg.fuel);
   if(!engs.some(e=>e.id===S.cfg.engine))S.cfg.engine=engs[0]&&engs[0].id;
-  $('#eng').innerHTML=engs.map(e=>`<option value="${esc(e.id)}"${e.id===S.cfg.engine?' selected':''}>${esc(e.label)}${e.status==='unsicher'?' – unsicher':''}</option>`).join('');
   const eng=V.engines.find(e=>e.id===S.cfg.engine);
   const gbs=V.gearboxes.filter(g=>!eng||!eng.gearboxes||eng.gearboxes.includes(g.id));
   if(!gbs.some(g=>g.id===S.cfg.gearbox))S.cfg.gearbox=gbs[0]&&gbs[0].id;
-  $('#gb').innerHTML=gbs.map(g=>`<option value="${esc(g.id)}"${g.id===S.cfg.gearbox?' selected':''}>${esc(g.label)}${g.status==='unsicher'?' – nicht belegt':''}</option>`).join('');
   save();
-  const n=sysList().reduce((a,s)=>a+sysQs(s.id).length,0);
+  const p=V.presets.find(p=>p.fuel===S.cfg.fuel&&p.engine===S.cfg.engine&&p.gearbox===S.cfg.gearbox);
   const src=eng&&V.sources[eng.src];
-  $('#cfgnote').textContent=`${sysList().length} passende Systeme, davon mit Fragen: ${sysList().filter(s=>sysQs(s.id).length).length}. Fragen insgesamt: ${n}. Es werden nur Getriebe angeboten, die laut Quelle zum Motor passen.`+(eng?` Motordaten: ${eng.status}${src?`, Quelle: ${src.title}, S. ${eng.page||''}`:''}.`:'')+(eng&&eng.note?' '+eng.note:'')+(V.engineNote?' '+V.engineNote:'');
-  document.querySelectorAll('#lvl button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.l===S.level)));
-  renderScale();
+  $('#s-me').innerHTML=`<h1>Garage</h1>
+  <div class="card"><h2>Fahrzeug</h2>${list.map(v=>`<div class="car${v.id===V.id?' on':''}"><button class="pick" data-v="${esc(v.id)}">${esc(v.name)}<small>${v.id===S.fav?'Favorit · ':''}${esc(v.brand||'')}${v.years?' · '+esc(v.years):''}</small></button><button class="star" data-f="${esc(v.id)}" aria-pressed="${v.id===S.fav}" aria-label="Als Favorit markieren">${v.id===S.fav?'★':'☆'}</button></div>`).join('')}${VS.length<2?'<p class="note">Weitere Fahrzeuge folgen.</p>':''}</div>
+  <div class="card"><h2>Konfiguration</h2>
+  <div class="row">${V.presets.map(x=>`<button class="btn" data-p="${esc(x.id)}">${esc(x.label)}</button>`).join('')}</div>
+  <p class="note">${p?esc(p.note):'Eigene Konfiguration.'}</p>
+  <label class="l" for="fuel">Kraftstoff</label><select id="fuel">${V.fuels.map(f=>`<option value="${esc(f.id)}"${f.id===S.cfg.fuel?' selected':''}>${esc(f.label)}</option>`).join('')}</select>
+  <label class="l" for="eng">Motor</label><select id="eng">${engs.map(e=>`<option value="${esc(e.id)}"${e.id===S.cfg.engine?' selected':''}>${esc(e.label)}${e.status==='unsicher'?' (unsicher)':''}</option>`).join('')}</select>
+  <label class="l" for="gb">Getriebe</label><select id="gb">${gbs.map(g=>`<option value="${esc(g.id)}"${g.id===S.cfg.gearbox?' selected':''}>${esc(g.label)}${g.status==='unsicher'?' (nicht belegt)':''}</option>`).join('')}</select>
+  <p class="note">${sysList().length} passende Systeme, ${allQs().length} Fragen. Es werden nur Getriebe angeboten, die laut Quelle zum Motor passen.${eng?` Motordaten: ${esc(eng.status)}${src?`, Quelle: ${esc(src.title)}, S. ${esc(eng.page||'')}`:''}.`:''}${eng&&eng.note?' '+esc(eng.note):''}${V.engineNote?' '+esc(V.engineNote):''}</p></div>
+  <div class="card"><h2>Lernen</h2><div class="lbl" style="margin-top:0">Schwierigkeit</div><div class="seg">${[1,2,3].map(l=>`<button data-l="${l}" aria-pressed="${S.level===l}">${LV[l]}</button>`).join('')}</div>
+  <div class="lbl">Tagesziel (Fragen)</div><div class="seg">${[5,10,20].map(g=>`<button data-g="${g}" aria-pressed="${(S.goal||10)===g}">${g}</button>`).join('')}</div></div>
+  <div class="card"><h2>Fortschritt</h2><p class="note" style="margin-top:0">Alles wird nur auf diesem Gerät gespeichert. Löschst du die Browserdaten oder die App, ist der Fortschritt weg.</p><button class="btn full" id="reset" style="margin-top:12px">Fortschritt für dieses Fahrzeug zurücksetzen</button><p class="note" id="resetnote"></p></div>`;
 }
-function renderScale(){
-  const qs=sysList().flatMap(s=>sysQs(s.id));
-  const k=qs.filter(known).length;
-  const pc=qs.length?Math.round(k/qs.length*100):0;
-  const syscov=sysList().length?Math.round(sysList().filter(s=>sysQs(s.id).length).length/sysList().length*100):0;
-  $('#pct').textContent=pc+' %';
-  $('#pctnote').textContent=`${k} von ${qs.length} vorhandenen Fragen gekonnt. Inhalte vorhanden für ${syscov} % der Systeme.`;
-  let h='<div class="track"></div>';
-  for(let i=0;i<=10;i++)h+=`<div class="tick" style="left:${i*10}%;height:${i%5?8:16}px"></div>`;
-  for(let i=0;i<=10;i+=5)h+=`<div class="lab" style="left:${i*10}%">${i*10}</div>`;
-  h+=`<div class="ptr" style="left:calc(${pc}% - 1px)"></div>`;
-  $('#scale').innerHTML=h;
-}
-function renderCov(){
-  let h='',grp='';
-  for(const s of sysList()){
-    const qs=sysQs(s.id),k=qs.filter(known).length,pc=qs.length?k/qs.length*100:0;
-    if(s.group!==grp){grp=s.group;h+=`<p class="grp">${esc(grp)}</p>`}
-    const by=[1,2,3].map(l=>qs.filter(q=>q.level===l).length);
-    h+=`<div class="sys"><span>${esc(s.name)}</span><span class="cnt">${qs.length?`${k}/${qs.length} gekonnt`:'noch keine Fragen'}</span>${qs.length?`<span class="cnt" style="grid-column:1/-1;text-align:left">Stufen: ${by[0]} Einsteiger · ${by[1]} Fortgeschritten · ${by[2]} Profi</span>`:''}<div class="bar"><i style="width:${pc}%"></i></div></div>`;
-  }
-  $('#covlist').innerHTML=h;
+function show(t){
+  S.tab=t;save();
+  for(const id of ['home','sys','stat','me'])$('#s-'+id).hidden=id!==t;
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.t===t)));
+  ({home:rHome,sys:rSys,stat:rStat,me:rMe})[t]();
+  window.scrollTo(0,0);
 }
 
-let cur=null,pool=[],sel=null,answered=false;
-function renderSysSel(){
-  const ss=sysList().filter(s=>sysQs(s.id).length);
-  if(!ss.some(s=>s.id===S.qsys))S.qsys=ss[0]&&ss[0].id;
-  $('#qsys').innerHTML=ss.length?ss.map(s=>`<option value="${esc(s.id)}"${s.id===S.qsys?' selected':''}>${esc(s.name)} (${sysQs(s.id).length})</option>`).join(''):'<option>Keine Inhalte für diese Konfiguration</option>';
+/* ---------- System-Auswahl ---------- */
+let curSys=null;
+function openSheet(sid){
+  curSys=sid;const s=V.systems.find(x=>x.id===sid),q=sysQs(sid),k=q.filter(known).length,ex=hasEx(sid),seen=S.seen[V.id+':'+sid];
+  $('#sheetc').innerHTML=`<h3>${esc(s.name)}</h3><p class="sub">${q.length?`${k} von ${q.length} Fragen gekonnt`:'Noch keine Fragen'}${seen?' · schon erlebt':''}</p>
+  <div style="display:grid;gap:10px;margin-top:14px">
+  ${ex?`<button class="btn pri full" data-act="explore">Erleben und kennenlernen</button>`:`<p class="note" style="margin:0">Der Erlebnis-Modus für dieses System folgt.</p>`}
+  ${q.length?`<button class="btn full" data-act="quiz">Quiz starten</button><button class="btn full" data-act="cards">Karteikarten</button>`:''}
+  <button class="btn full" data-act="close">Schließen</button></div>`;
+  $('#sheet').hidden=false;
 }
-function buildPool(){
-  const all=S.qsys?sysQs(S.qsys):[];
-  pool=all.filter(q=>q.level===S.level&&!($('#onlyopen').checked&&known(q)));
-  pool=shuffle(pool);
-}
-function next(){
-  if(!pool.length)buildPool();
-  cur=pool.shift()||null;sel=null;answered=false;drawQ();
-}
-function drawQ(){
-  const box=$('#qbox');
-  if(!cur){
-    const any=S.qsys&&sysQs(S.qsys).length;
-    box.innerHTML=`<p class="empty">${any?`Keine offenen Fragen auf Stufe „${LV[S.level]}“ in diesem System. Wähle eine andere Stufe unter Einstellungen oder entferne den Haken „nur noch nicht gekonnte“.`:'Für diese Konfiguration gibt es noch keine Fragen. Probiere die Voreinstellung „Mein Auto“.'}</p>`;
-    return;
+const closeSheet=()=>{$('#sheet').hidden=true};
+
+/* ---------- Erlebnis-Modus ---------- */
+let xs=null;
+function svgHtml(sc){
+  let h=`<svg viewBox="${sc.viewBox}" role="img" aria-label="${esc(sc.title)}"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8c89a8"/></marker><marker id="ahon" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6c47ff"/></marker></defs>`;
+  for(const sh of sc.shapes){
+    if(sh.t==='path')h+=`<path class="xp ${esc(sh.cls||'')}" data-id="${esc(sh.id||'')}" d="${esc(sh.d)}" ${sh.arrow===false?'style="marker-end:none"':''}/>`;
+    else{const lines=[].concat(sh.label),lh=12,cy=sh.y+sh.h/2-(lines.length-1)*lh/2,cx=sh.x+sh.w/2;
+      h+=`<g class="xn ${esc(sh.cls||'')}" data-id="${esc(sh.id)}" tabindex="0" role="button" aria-label="${esc(lines.join(' '))}"><rect x="${sh.x}" y="${sh.y}" width="${sh.w}" height="${sh.h}" rx="9"/><text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central">${lines.map((l,i)=>`<tspan x="${cx}" dy="${i?lh:0}">${esc(l)}</tspan>`).join('')}</text></g>`}
   }
-  const q=cur,src=V.sources[q.src]||{};
-  let body='';
-  if(q.type==='mc'){
-    if(!q._ord)q._ord=shuffle(q.options.map((_,i)=>i));
-    body=q._ord.map((i,n)=>`<button class="opt" data-i="${i}"><span class="n">${'ABCD'[n]}</span>${esc(q.options[i])}</button>`).join('');
-  }else if(q.type==='number'){
-    body=`<label for="num">Antwort (${esc(q.unit)})</label><input id="num" inputmode="decimal" autocomplete="off">`;
-  }else if(q.type==='order'){
-    if(!q._ord)q._ord=shuffle(q.items.map((_,i)=>i));
-    sel=sel||[];
-    body=`<p class="note" style="margin-top:0">Tippe die Schritte in der richtigen Reihenfolge an. Nochmal tippen nimmt sie heraus.</p>`+q._ord.map(i=>{const p=sel.indexOf(i);return `<button class="opt${p>=0?' sel':''}" data-o="${i}"><span class="n">${p>=0?p+1:'·'}</span>${esc(q.items[i])}</button>`}).join('');
-  }else if(q.type==='match'){
-    if(!q._r)q._r=shuffle(q.pairs.map(p=>p[1]));
-    body=q.pairs.map((p,i)=>`<div class="mrow"><b>${esc(p[0])}</b><select data-m="${i}" aria-label="Funktion von ${esc(p[0])}"><option value="">wählen …</option>${q._r.map(r=>`<option>${esc(r)}</option>`).join('')}</select></div>`).join('');
-  }
-  box.innerHTML=`<div class="meta"><span>${esc(q.kind)}</span><span>·</span><span>${LV[q.level]}</span><span class="badge ${q.status==='belegt'?'b-ok':'b-un'}">${q.status}</span></div>
-  <p class="q">${esc(q.q)}</p><div id="ans">${body}</div>
-  <div class="row" style="margin-top:14px"><button class="btn pri" id="check">Prüfen</button><button class="btn" id="idk">Weiß ich nicht – erklären</button><button class="btn" id="skip">Überspringen</button></div><div id="fb"></div>`;
+  return h+'</svg>';
 }
+function applyHi(){
+  const hi=xs.hi;
+  document.querySelectorAll('#xbody svg [data-id]').forEach(el=>{
+    const id=el.dataset.id,on=hi.includes(id);
+    el.classList.toggle('on',on);el.classList.toggle('dim',hi.length>0&&!on&&el.dataset.id!=='');
+  });
+}
+function partsHtml(parts,defSrc,defPage){
+  return parts.map(p=>`<p class="part">${badge(p.status)}${esc(p.text)}${p.src||p.page?srcLine(p.src||defSrc,p.page||defPage):''}</p>`).join('');
+}
+function showInfo(id){
+  const it=xs.ex.info&&xs.ex.info[id];if(!it)return;
+  xs.hi=[id];applyHi();
+  $('#xinfo').innerHTML=`<h3>${esc(it.title)}</h3>${partsHtml(it.parts,it.src||xs.ex.src,it.page)}${srcLine(it.src||xs.ex.src,it.page)}`;
+}
+function simUpdate(i,val){
+  const sm=xs.ex.sims[i];let o;
+  if(sm.type==='range'){o=sm.ranges.find(r=>val<=r.to)||sm.ranges[sm.ranges.length-1];$('#xv'+i).textContent=`${val} ${sm.unit}`}
+  else{o=sm.options[val];document.querySelectorAll(`#xc${i} button`).forEach((b,j)=>b.setAttribute('aria-pressed',String(j===val)))}
+  xs.hi=o.active||[];applyHi();
+  $('#xr'+i).innerHTML=`<h3>${esc(o.title)}</h3><p style="margin:0">${badge(o.status||'belegt')} ${esc(o.text)}</p>`
+   +(o.facts?`<dl class="facts">${o.facts.map(f=>`<dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd>`).join('')}</dl>`:'')
+   +(o.meters?o.meters.map(m=>`<div class="meter"><div class="mt"><span>${esc(m[0])}</span><span>${m[1]} %</span></div><div class="mb"><i style="width:${m[1]}%"></i></div></div>`).join(''):'')
+   +srcLine(sm.src||xs.ex.src,sm.page);
+}
+function flowUpdate(k,d){
+  const f=xs.ex.flows[k];xs.fl[k]=Math.max(0,Math.min(f.steps.length-1,xs.fl[k]+d));
+  const st=f.steps[xs.fl[k]],n=f.steps.length;
+  xs.hi=st.active||[];applyHi();
+  $('#xf'+k).innerHTML=`<p class="note" style="margin:0 0 4px">Schritt ${xs.fl[k]+1} von ${n}</p><h3>${esc(st.title)}</h3><p style="margin:0">${badge(st.status)} ${esc(st.text)}</p>
+  <div class="dots">${f.steps.map((_,j)=>`<i class="${j===xs.fl[k]?'on':''}"></i>`).join('')}</div>
+  <div class="row" style="margin-top:10px"><button class="btn" data-xf="${k}" data-d="-1" ${xs.fl[k]===0?'disabled':''}>Zurück</button><button class="btn pri" data-xf="${k}" data-d="1" ${xs.fl[k]===n-1?'disabled':''}>Weiter</button></div>${srcLine(f.src||xs.ex.src,f.page)}`;
+}
+function openExplore(sid){
+  const ex=EX()[sid];if(!ex)return toast('Dieser Erlebnis-Modus folgt.');
+  S.seen[V.id+':'+sid]=dkey(new Date());save();
+  xs={sid,ex,hi:[],fl:(ex.flows||[]).map(()=>0)};
+  $('#xttl').textContent=ex.title;
+  const s=V.systems.find(x=>x.id===sid),q=sysQs(sid);
+  let h=`<div class="xcard"><h2>Kurz erklärt</h2>${ex.intro.map(p=>`<p class="part">${badge(p.status)}${esc(p.text)}${p.src||p.page?srcLine(p.src||ex.src,p.page):''}</p>`).join('')}${srcLine(ex.src,'')}</div>
+  <div class="xcard"><h2>${esc(ex.schema.title)}</h2><div class="xsvg">${svgHtml(ex.schema)}</div><p class="note">${esc(ex.schema.note)}</p><div class="xinfo" id="xinfo"><b>Tippe auf ein Bauteil</b>, um zu sehen, was es tut.</div></div>`;
+  (ex.sims||[]).forEach((sm,i)=>{
+    h+=`<div class="xcard"><h2>${esc(sm.title)}</h2><p class="note" style="margin:0 0 6px">${esc(sm.note||'')}</p>`;
+    if(sm.type==='range')h+=`<div class="xval" id="xv${i}"></div><input class="xrange" type="range" id="xi${i}" data-xi="${i}" min="${sm.min}" max="${sm.max}" step="${sm.step}" value="${sm.start||sm.min}" aria-label="${esc(sm.title)}">`;
+    else h+=`<div class="chips" id="xc${i}">${sm.options.map((o,j)=>`<button data-xs="${i}" data-xo="${j}" aria-pressed="false">${esc(o.label)}</button>`).join('')}</div>`;
+    h+=`<div class="xres" id="xr${i}"></div></div>`;
+  });
+  (ex.flows||[]).forEach((f,k)=>{h+=`<div class="xcard"><h2>${esc(f.title)}</h2><div id="xf${k}"></div></div>`});
+  $('#xbody').innerHTML=h;
+  $('#xfoot').innerHTML=q.length?`<div class="row"><button class="btn pri" data-xq="quiz">Jetzt abfragen</button><button class="btn" data-xq="cards">Karteikarten</button></div>`:'<button class="btn full" id="xx2">Fertig</button>';
+  (ex.sims||[]).forEach((sm,i)=>{if(sm.type==='range')simUpdate(i,sm.start||sm.min);else simUpdate(i,Math.min(1,sm.options.length-1))});
+  xs.hi=[];applyHi();
+  (ex.flows||[]).forEach((f,k)=>flowUpdate(k,0));
+  xs.hi=[];applyHi();
+  $('#explore').hidden=false;$('#xbody').scrollTop=0;
+}
+const closeExplore=()=>{$('#explore').hidden=true;xs=null;show(S.tab)};
+
+/* ---------- Lernansicht ---------- */
+let ss=null,cur=null,sel=null,answered=false,flipped=false;
 function solText(q){
   if(q.type==='mc')return q.options[q.answer];
   if(q.type==='number')return `${String(q.answer).replace('.',',')} ${q.unit}`;
@@ -294,82 +425,154 @@ function solText(q){
   if(q.type==='match')return q.pairs.map(p=>`${p[0]} = ${p[1]}`).join(' · ');
   return '';
 }
-function explain(q){
-  const t=(V.topics||{})[q.topic],src=V.sources[(t&&t.src)||q.src]||{};
-  const bd=st=>`<span class="badge ${st==='belegt'?'b-ok':'b-un'}">${esc(st)}</span>`;
-  let h=`<h3 id="dlgt">${esc(t?t.title:'Erklärung')}</h3><div class="sol"><b>Lösung:</b> ${esc(solText(q))}<br>${esc(q.explain)} ${bd(q.status)}</div>`;
-  if(t)h+=t.parts.map(p=>`<p class="part">${bd(p.status)}${esc(p.text)}</p>`).join('');
-  h+=`<p class="src">Quelle: <a href="${esc(src.url||'#')}" target="_blank" rel="noopener">${esc(src.title||'')}</a>, S. ${esc(t?t.page:q.page)}</p>`;
-  $('#dlgc').innerHTML=h;$('#ov').hidden=false;$('#dlgclose').focus();
+function startSession(scope,mode){
+  const pool=(scope==='all'?allQs():sysQs(scope)).filter(q=>q.level===S.level);
+  if(!pool.length){toast(`Keine Fragen auf Stufe „${LV[S.level]}“ in diesem Bereich.`);return}
+  S.qsys=scope;save();
+  const items=shuffle(pool).sort((a,b)=>(known(a)?1:0)-(known(b)?1:0)).slice(0,10);
+  items.forEach(q=>{q._ord=null;q._r=null});
+  ss={items,i:0,ok:0,bad:0,mode:mode||S.mode,scope};
+  $('#study').hidden=false;nextQ(0);
 }
-function closeDlg(){$('#ov').hidden=true;const b=$('#check');if(b)b.focus()}
-function idk(){
-  const q=cur;if(!q)return;
-  if(!answered){answered=true;const st=S.stats[sk(q)]||{ok:0,bad:0};st.bad++;st.last=false;S.stats[sk(q)]=st;save();
-    $('#fb').innerHTML=`<div class="fb no"><b>Als „nicht gewusst“ gezählt.</b> Die Frage kommt wieder, wenn „nur noch nicht gekonnte“ aktiv ist.</div>`;
-    $('#check').textContent='Weiter';$('#idk').textContent='Erklärung nochmal';$('#skip').hidden=true}
-  explain(q);
+function nextQ(step){
+  ss.i+=step;
+  if(ss.i>=ss.items.length)return summary();
+  cur=ss.items[ss.i];sel=null;answered=false;flipped=false;drawQ();
 }
+function head(){$('#spb').style.width=(ss.i/ss.items.length*100)+'%';$('#sct').textContent=`${Math.min(ss.i+1,ss.items.length)}/${ss.items.length}`}
+function metaHtml(q){return `<div class="meta"><span>${esc(q.kind)}</span><span>·</span><span>${LV[q.level]}</span>${badge(q.status)}</div>`}
+function drawQ(){
+  head();const q=cur,foot=$('#sfoot');foot.className='';
+  if(ss.mode==='cards')return drawCard();
+  let body='';
+  if(q.type==='mc'){
+    if(!q._ord)q._ord=shuffle(q.options.map((_,i)=>i));
+    body=q._ord.map((i,n)=>`<button class="opt" data-i="${i}"><span class="n">${'ABCD'[n]}</span><span>${esc(q.options[i])}</span></button>`).join('');
+  }else if(q.type==='number'){
+    body=`<label class="l" for="num" style="margin-top:0">Antwort in ${esc(q.unit||'Zahl')}</label><input class="num" id="num" inputmode="decimal" autocomplete="off">`;
+  }else if(q.type==='order'){
+    if(!q._ord)q._ord=shuffle(q.items.map((_,i)=>i));
+    sel=sel||[];
+    body=`<p class="note" style="margin:0 0 10px">Tippe die Schritte in der richtigen Reihenfolge an. Nochmal tippen nimmt sie heraus.</p>`+q._ord.map(i=>`<button class="opt" data-o="${i}"><span class="n">·</span><span>${esc(q.items[i])}</span></button>`).join('');
+  }else if(q.type==='match'){
+    if(!q._r)q._r=shuffle(q.pairs.map(p=>p[1]));
+    body=q.pairs.map((p,i)=>`<div class="mrow"><b>${esc(p[0])}</b><select data-m="${i}" aria-label="Funktion von ${esc(p[0])}"><option value="">wählen …</option>${q._r.map(r=>`<option>${esc(r)}</option>`).join('')}</select></div>`).join('');
+  }
+  $('#sbody').innerHTML=`${metaHtml(q)}<p class="q">${esc(q.q)}</p><div id="ans">${body}</div>`;
+  foot.innerHTML=`<button class="btn pri full" id="check">Prüfen</button><button class="btn full" id="idk">Weiß ich nicht – erklären</button>`;
+  $('#sbody').scrollTop=0;
+}
+function drawCard(){
+  const q=cur,foot=$('#sfoot');
+  if(!flipped){
+    $('#sbody').innerHTML=`${metaHtml(q)}<div class="flip" style="margin-top:12px"><p class="q" style="margin:0">${esc(q.q)}</p><p class="note">Überlege dir die Antwort, dann tippe auf „Antwort zeigen“.</p></div>`;
+    foot.innerHTML=`<button class="btn pri full" id="reveal">Antwort zeigen</button>`;
+  }else{
+    $('#sbody').innerHTML=`${metaHtml(q)}<div class="flip back" style="margin-top:12px"><p class="note" style="margin:0 0 6px">${esc(q.q)}</p><p class="sol">${esc(solText(q))}</p><p style="margin:0">${esc(q.explain)}</p>${srcLine(q.src,q.page)}</div>`;
+    foot.innerHTML=`<button class="btn full" id="more">Ausführliche Erklärung</button><div class="row"><button class="btn" id="kno" style="color:var(--bad)">Nicht gewusst</button><button class="btn pri" id="kok">Gewusst</button></div>`;
+  }
+  $('#sbody').scrollTop=0;
+}
+function judge(ok){record(cur,ok);if(ok)ss.ok++;else ss.bad++}
 function check(){
-  if(answered){next();return}
-  const q=cur;let ok=false,sol='';
-  if(q.type==='mc'){if(sel===null)return;ok=sel===q.answer;sol=q.options[q.answer];
+  if(answered)return nextQ(1);
+  const q=cur;let ok=false;
+  if(q.type==='mc'){if(sel===null)return toast('Wähle eine Antwort.');ok=sel===q.answer;
     document.querySelectorAll('#ans .opt').forEach(b=>{const i=+b.dataset.i;if(i===q.answer)b.classList.add('right');else if(i===sel)b.classList.add('wrong')});}
-  else if(q.type==='number'){const v=parseFloat(($('#num').value||'').replace(',','.'));if(isNaN(v))return;ok=Math.abs(v-q.answer)<=q.tol;sol=`${String(q.answer).replace('.',',')} ${q.unit}${q.tol?` (±${String(q.tol).replace('.',',')} gilt als richtig)`:''}`;}
-  else if(q.type==='order'){if(!sel||sel.length<q.items.length)return;ok=sel.every((v,i)=>v===i);sol=q.items.map((t,i)=>`${i+1}. ${t}`).join(' → ');}
-  else if(q.type==='match'){const vals=[...document.querySelectorAll('#ans select')].map(s=>s.value);if(vals.some(v=>!v))return;ok=vals.every((v,i)=>v===q.pairs[i][1]);sol=q.pairs.map(p=>`${p[0]} = ${p[1]}`).join(' · ');
+  else if(q.type==='number'){const v=parseFloat(($('#num').value||'').replace(',','.'));if(isNaN(v))return toast('Gib eine Zahl ein.');ok=Math.abs(v-q.answer)<=q.tol;}
+  else if(q.type==='order'){if(!sel||sel.length<q.items.length)return toast('Bring alle Schritte in eine Reihenfolge.');ok=sel.every((v,i)=>v===i);}
+  else if(q.type==='match'){const vals=[...document.querySelectorAll('#ans select')].map(s=>s.value);if(vals.some(v=>!v))return toast('Ordne alles zu.');ok=vals.every((v,i)=>v===q.pairs[i][1]);
     document.querySelectorAll('#ans select').forEach((s,i)=>s.style.borderColor=s.value===q.pairs[i][1]?'var(--ok)':'var(--bad)');}
-  answered=true;
-  const st=S.stats[sk(q)]||{ok:0,bad:0};st[ok?'ok':'bad']++;st.last=ok;S.stats[sk(q)]=st;save();
-  const src=V.sources[q.src]||{};
-  $('#fb').innerHTML=`<div class="fb${ok?'':' no'}"><b>${ok?'Richtig.':'Nicht richtig.'}</b> ${ok?'':`Lösung: ${esc(sol)}. `}${esc(q.explain)}
-  <div class="src">Quelle: <a href="${esc(src.url||'#')}" target="_blank" rel="noopener">${esc(src.title||q.src)}</a>, S. ${esc(q.page)} · <span class="badge ${q.status==='belegt'?'b-ok':'b-un'}">${q.status}</span></div></div>`;
-  $('#check').textContent='Weiter';$('#idk').textContent='Ausführliche Erklärung';$('#skip').hidden=true;
+  answered=true;judge(ok);feedback(ok);
 }
+function feedback(ok,idk){
+  const q=cur,foot=$('#sfoot');foot.className=ok?'ok':'no';
+  foot.innerHTML=`<div class="fbt">${idk?'Kein Problem, jetzt weißt du es.':ok?'Richtig.':'Nicht ganz.'}</div><div class="fbx">${ok?'':`<b>Lösung:</b> ${esc(solText(q))}<br>`}${esc(q.explain)} ${badge(q.status)}${srcLine(q.src,q.page)}</div><div class="row"><button class="btn" id="more">Ausführliche Erklärung</button><button class="btn pri" id="check">Weiter</button></div>`;
+}
+function idk(){if(!answered){answered=true;judge(false);feedback(false,true)}explain(cur)}
+function summary(){
+  const n=ss.items.length,pc=Math.round(ss.ok/n*100),t=today();
+  $('#spb').style.width='100%';$('#sct').textContent='';
+  $('#sbody').innerHTML=`<div class="sum">${ring(ss.ok/n,pc+' %','richtig',140)}<h1>${pc>=80?'Sehr gut':pc>=50?'Gut gemacht':'Dranbleiben'}</h1><p class="sub">${ss.ok} von ${n} gewusst. Heute: ${t.n} Fragen${t.n>=(S.goal||10)?', Tagesziel erreicht':''}. Serie: ${streak()} ${streak()===1?'Tag':'Tage'}.</p></div>`;
+  $('#sfoot').className='';
+  $('#sfoot').innerHTML=`<button class="btn pri full" id="again">Nächste Runde</button><button class="btn full" id="done">Fertig</button>`;
+}
+function closeStudy(){$('#study').hidden=true;ss=null;show(S.tab)}
+function explain(q){
+  const t=(V.topics||{})[q.topic];
+  let h=`<h3 id="dlgt">${esc(t?t.title:'Erklärung')}</h3><div class="sol2"><b>Lösung:</b> ${esc(solText(q))}<br>${esc(q.explain)} ${badge(q.status)}</div>`;
+  if(t)h+=t.parts.map(p=>`<p class="part">${badge(p.status)}${esc(p.text)}</p>`).join('');
+  h+=srcLine((t&&t.src)||q.src,t?t.page:q.page);
+  $('#dlgc').innerHTML=h;$('#ov').hidden=false;$('#dlgclose').focus();$('#ov .dlg').scrollTop=0;
+}
+const closeDlg=()=>{$('#ov').hidden=true};
 
-function show(v){
-  S.view=v;save();
-  for(const id of ['start','quiz','cov'])$('#v-'+id).hidden=id!==v;
-  document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.v===v)));
-  if(v==='start')renderCfg();
-  if(v==='cov')renderCov();
-  if(v==='quiz'){renderSysSel();pool=[];next();}
-}
-
-if(V){
-  initCfg();
-  $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
-  $('#lvl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.level=+b.dataset.l;save();renderCfg()});
-  $('#garage').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-    if(b.dataset.f){S.fav=b.dataset.f;save();renderCfg();return}
-    if(b.dataset.v){V=VS.find(v=>v.id===b.dataset.v)||V;initCfg();S.qsys=null;save();renderCfg()}});
-  $('#presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=V.presets.find(x=>x.id===b.dataset.p);setCfg({fuel:p.fuel,engine:p.engine,gearbox:p.gearbox});save();renderCfg()});
-  $('#fuel').addEventListener('change',e=>{S.cfg.fuel=e.target.value;save();renderCfg()});
-  $('#eng').addEventListener('change',e=>{S.cfg.engine=e.target.value;save();renderCfg()});
-  $('#gb').addEventListener('change',e=>{S.cfg.gearbox=e.target.value;save();renderCfg()});
-  $('#go').addEventListener('click',()=>show('quiz'));
-  $('#qsys').addEventListener('change',e=>{S.qsys=e.target.value;save();pool=[];next()});
-  $('#onlyopen').addEventListener('change',()=>{pool=[];next()});
-  $('#qbox').addEventListener('click',e=>{
-    const b=e.target.closest('button');if(!b)return;
-    if(b.id==='check')return check();
-    if(b.id==='skip')return next();
-    if(b.id==='idk')return idk();
-    if(answered)return;
-    if(b.dataset.i!==undefined){sel=+b.dataset.i;document.querySelectorAll('#ans .opt').forEach(x=>x.classList.toggle('sel',x===b))}
-    if(b.dataset.o!==undefined){const i=+b.dataset.o,p=sel.indexOf(i);if(p>=0)sel.splice(p,1);else sel.push(i);const keep=$('#fb').innerHTML;drawQ();$('#fb').innerHTML=keep}
-  });
-  $('#qbox').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='num')check()});
-  $('#dlgclose').addEventListener('click',closeDlg);
-  $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeDlg()});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden)closeDlg()});
-  let armed=false;
-  $('#reset').addEventListener('click',()=>{
-    if(!armed){armed=true;$('#resetnote').textContent='Nochmal tippen, um alle Ergebnisse für dieses Fahrzeug zu löschen.';return}
-    armed=false;for(const k of Object.keys(S.stats))if(k.startsWith(V.id+':'))delete S.stats[k];save();$('#resetnote').textContent='Fortschritt für dieses Fahrzeug gelöscht.';renderCov();
-  });
-  show(['start','quiz','cov'].includes(S.view)?S.view:'start');
-}
+/* ---------- Ereignisse ---------- */
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)});
+$('#screens').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const d=b.dataset;
+  if(d.go)return show(d.go);
+  if(d.open)return openSheet(d.open);
+  if(d.start)return startSession(d.start);
+  if(d.m){S.mode=d.m;save();return rHome()}
+  if(d.l){S.level=+d.l;save();return S.tab==='me'?rMe():rHome()}
+  if(d.g){S.goal=+d.g;save();return rMe()}
+  if(d.f){S.fav=d.f;save();return rMe()}
+  if(d.v){V=VS.find(v=>v.id===d.v)||V;initCfg();S.qsys=null;save();return rMe()}
+  if(d.p){const p=V.presets.find(x=>x.id===d.p);setCfg({fuel:p.fuel,engine:p.engine,gearbox:p.gearbox});save();return rMe()}
+  if(b.id==='reset'){
+    if(!b.dataset.armed){b.dataset.armed='1';$('#resetnote').textContent='Nochmal tippen, um alle Ergebnisse für dieses Fahrzeug zu löschen.';return}
+    for(const k of Object.keys(S.stats))if(k.startsWith(V.id+':'))delete S.stats[k];save();b.dataset.armed='';$('#resetnote').textContent='Fortschritt für dieses Fahrzeug gelöscht.';
+  }
+});
+$('#screens').addEventListener('change',e=>{
+  if(e.target.id==='fuel'){S.cfg.fuel=e.target.value;save();rMe()}
+  if(e.target.id==='eng'){S.cfg.engine=e.target.value;save();rMe()}
+  if(e.target.id==='gb'){S.cfg.gearbox=e.target.value;save();rMe()}
+});
+$('#sheet').addEventListener('click',e=>{
+  if(e.target.id==='sheet')return closeSheet();
+  const b=e.target.closest('button');if(!b)return;
+  const a=b.dataset.act,sid=curSys;
+  closeSheet();
+  if(a==='explore')openExplore(sid);
+  if(a==='quiz')startSession(sid,'quiz');
+  if(a==='cards')startSession(sid,'cards');
+});
+$('#sx').addEventListener('click',closeStudy);
+$('#study').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.id==='sx')return;
+  if(b.id==='check')return check();
+  if(b.id==='idk')return idk();
+  if(b.id==='more')return explain(cur);
+  if(b.id==='reveal'){flipped=true;return drawCard()}
+  if(b.id==='kok'){judge(true);return nextQ(1)}
+  if(b.id==='kno'){judge(false);return nextQ(1)}
+  if(b.id==='again')return startSession(ss.scope,ss.mode);
+  if(b.id==='done')return closeStudy();
+  if(answered||ss.mode==='cards')return;
+  if(b.dataset.i!==undefined){sel=+b.dataset.i;document.querySelectorAll('#ans .opt').forEach(x=>x.classList.toggle('sel',x===b))}
+  if(b.dataset.o!==undefined){const i=+b.dataset.o,p=sel.indexOf(i);if(p>=0)sel.splice(p,1);else sel.push(i);document.querySelectorAll('#ans .opt').forEach(x=>{const j=+x.dataset.o,pp=sel.indexOf(j);x.classList.toggle('sel',pp>=0);x.querySelector('.n').textContent=pp>=0?pp+1:'·'})}
+});
+$('#study').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='num')check()});
+$('#xx').addEventListener('click',closeExplore);
+$('#explore').addEventListener('click',e=>{
+  const g=e.target.closest('.xn');if(g)return showInfo(g.dataset.id);
+  const b=e.target.closest('button');if(!b)return;
+  const d=b.dataset;
+  if(b.id==='xx2')return closeExplore();
+  if(d.xs!==undefined)return simUpdate(+d.xs,+d.xo);
+  if(d.xf!==undefined)return flowUpdate(+d.xf,+d.d);
+  if(d.xq){const sid=xs.sid;$('#explore').hidden=true;xs=null;startSession(sid,d.xq)}
+});
+$('#explore').addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('.xn');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();showInfo(g.dataset.id)}});
+$('#explore').addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.xi!==undefined)simUpdate(+e.target.dataset.xi,+e.target.value)});
+$('#dlgclose').addEventListener('click',closeDlg);
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeDlg()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#ov').hidden)closeDlg();else if(!$('#sheet').hidden)closeSheet();else if(!$('#study').hidden)closeStudy();else if(!$('#explore').hidden)closeExplore()}});
+show(S.tab);
+window.__app={openExplore,startSession,openSheet};
 });
 let dp=null;const q1=s=>document.querySelector(s);
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;q1('#instbtn').hidden=false});
