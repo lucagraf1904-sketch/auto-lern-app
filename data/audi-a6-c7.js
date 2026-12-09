@@ -5,7 +5,9 @@
    status: "belegt" = direkt aus der Quelle, "unsicher" = abgeleitet oder nicht wörtlich belegt. */
 (window.VEHICLES = window.VEHICLES || []).push({
   id: "audi-a6-c7",
+  brand: "Audi",
   name: "Audi A6 C7 (Typ 4G)",
+  years: "ab 2011",
   sources: {
     ssp604: { title: "Audi Selbststudienprogramm 604: 3,0l-V6-TDI-Biturbo-Motor (franz. Ausgabe)", url: "https://www.vag-technique.fr/ext_files/ssp/audi/SSP_604_Moteur_Audi_V6_TDI_biturbo_de_3,0l.pdf" },
     gdv: { title: "dieversicherer.de, Typklasse HSN 0588 / TSN ATI", url: "https://www.dieversicherer.de/typklassen/versicherer/Audi_A6-hsn-0588-tsn-ATI" },

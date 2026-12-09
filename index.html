@@ -67,6 +67,13 @@ select,input{font:inherit;font-size:16px;width:100%;min-height:44px;padding:8px 
 .src a{color:inherit}
 .meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--mute)}
 .empty{color:var(--mute);padding:8px 0}
+.garage{display:grid;gap:8px;margin-bottom:8px}
+.car{display:grid;grid-template-columns:minmax(0,1fr) 48px;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.car.on{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
+.car .pick{font:inherit;text-align:left;background:none;border:0;color:var(--ink);padding:10px 14px;min-height:52px;cursor:pointer}
+.car .pick small{display:block;color:var(--mute);font-size:13px}
+.car .star{font-size:22px;background:none;border:0;min-height:48px;cursor:pointer;color:var(--mute)}
+.car .star[aria-pressed=true]{color:var(--acc)}
 .ov{position:fixed;inset:0;background:rgb(0 0 0/.55);display:flex;align-items:flex-end;justify-content:center;z-index:10;padding:12px}
 .ov[hidden]{display:none}
 .dlg{background:var(--panel);color:var(--ink);border-radius:14px;max-width:720px;width:100%;max-height:88vh;overflow:auto;padding:20px;border:1px solid var(--line)}
@@ -104,8 +111,8 @@ select,input{font:inherit;font-size:16px;width:100%;min-height:44px;padding:8px 
       </div>
     </div>
     <div class="panel">
-      <h2>Fahrzeug konfigurieren</h2>
-      <label for="veh">Fahrzeug</label><select id="veh"></select>
+      <h2>Garage</h2>
+      <div id="garage" class="garage"></div>
       <div class="row" style="margin-top:12px" id="presets"></div>
       <p class="note" id="presetnote"></p>
       <label for="fuel">Kraftstoff</label><select id="fuel"></select>
@@ -139,34 +146,44 @@ select,input{font:inherit;font-size:16px;width:100%;min-height:44px;padding:8px 
 </main>
 
 <div class="ov" id="ov" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgt"><div id="dlgc"></div><div class="row" style="margin-top:8px"><button class="btn pri" id="dlgclose">Verstanden</button></div></div></div>
-<script src="data/audi-a6-c7.js"></script>
+<script src="data/vehicles.js"></script>
 <script>
 {
+const loadAll=(files,done)=>{let i=0;const nx=()=>{if(i>=files.length)return done();const t=document.createElement('script');t.src=files[i++];t.onload=nx;t.onerror=nx;document.body.appendChild(t)};nx()};
+loadAll(window.VEHICLE_FILES||[],()=>{
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LV={1:'Einsteiger',2:'Fortgeschritten',3:'Profi'};
 const KEY='autolern.v1';
-let S={veh:null,cfg:{},level:1,stats:{},view:'start'};
+let S={veh:null,fav:null,cfg:{},cfgs:{},level:1,stats:{},view:'start'};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+/* Migration aus Version 1: Fortschritt ohne Fahrzeug-Präfix gehörte zum A6 */
+for(const k of Object.keys(S.stats))if(!k.includes(':')){S.stats['audi-a6-c7:'+k]=S.stats[k];delete S.stats[k]}
+if(S.cfg&&S.cfg.fuel&&!S.cfgs[S.veh||'audi-a6-c7'])S.cfgs[S.veh||'audi-a6-c7']=S.cfg;
 const VS=window.VEHICLES||[];
-let V=VS.find(v=>v.id===S.veh)||VS[0];
+if(!S.fav||!VS.some(v=>v.id===S.fav))S.fav=window.DEFAULT_FAVORITE;
+let V=VS.find(v=>v.id===S.veh)||VS.find(v=>v.id===S.fav)||VS[0];
 if(!V){$('#vname').textContent='Keine Fahrzeugdaten gefunden.';}
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
 function initCfg(){
   S.veh=V.id;
   const p=V.presets[0];
-  if(!S.cfg||!S.cfg.fuel){S.cfg={fuel:p.fuel,engine:p.engine,gearbox:p.gearbox}}
+  if(!S.cfgs[V.id])S.cfgs[V.id]={fuel:p.fuel,engine:p.engine,gearbox:p.gearbox};
+  S.cfg=S.cfgs[V.id];
 }
 const fits=a=>!a||((!a.fuel||a.fuel.includes(S.cfg.fuel))&&(!a.engine||a.engine.includes(S.cfg.engine))&&(!a.gearbox||a.gearbox.includes(S.cfg.gearbox)));
 const sysList=()=>V.systems.filter(s=>fits(s.applies));
 const sysQs=id=>{const s=V.systems.find(x=>x.id===id);return V.questions.filter(q=>q.system===id&&fits(s&&s.applies)&&fits(q.applies))};
-const known=q=>S.stats[q.id]&&S.stats[q.id].last===true;
+const sk=q=>V.id+':'+q.id;
+const known=q=>S.stats[sk(q)]&&S.stats[sk(q)].last===true;
+const setCfg=o=>{S.cfg=S.cfgs[V.id]=o};
 
 function renderCfg(){
   $('#vname').textContent=V.name;
-  $('#veh').innerHTML=VS.map(v=>`<option value="${esc(v.id)}"${v.id===V.id?' selected':''}>${esc(v.name)}</option>`).join('');
+  const list=VS.slice().sort((a,b)=>(b.id===S.fav)-(a.id===S.fav)||String(a.brand).localeCompare(String(b.brand))||a.name.localeCompare(b.name));
+  $('#garage').innerHTML=list.map(v=>`<div class="car${v.id===V.id?' on':''}"><button class="pick" data-v="${esc(v.id)}">${esc(v.name)}<small>${v.id===S.fav?'Favorit · ':''}${esc(v.brand||'')}${v.years?' · '+esc(v.years):''}</small></button><button class="star" data-f="${esc(v.id)}" aria-pressed="${v.id===S.fav}" aria-label="Als Favorit markieren">${v.id===S.fav?'★':'☆'}</button></div>`).join('')+(VS.length<2?'<p class="note">Weitere Fahrzeuge folgen. Der Favorit wird beim Start automatisch gewählt.</p>':'');
   $('#presets').innerHTML=V.presets.map(p=>`<button class="btn" data-p="${esc(p.id)}">${esc(p.label)}</button>`).join('');
   const p=V.presets.find(p=>p.fuel===S.cfg.fuel&&p.engine===S.cfg.engine&&p.gearbox===S.cfg.gearbox);
   $('#presetnote').textContent=p?p.note:'Eigene Konfiguration.';
@@ -263,7 +280,7 @@ function explain(q){
 function closeDlg(){$('#ov').hidden=true;const b=$('#check');if(b)b.focus()}
 function idk(){
   const q=cur;if(!q)return;
-  if(!answered){answered=true;const st=S.stats[q.id]||{ok:0,bad:0};st.bad++;st.last=false;S.stats[q.id]=st;save();
+  if(!answered){answered=true;const st=S.stats[sk(q)]||{ok:0,bad:0};st.bad++;st.last=false;S.stats[sk(q)]=st;save();
     $('#fb').innerHTML=`<div class="fb no"><b>Als „nicht gewusst“ gezählt.</b> Die Frage kommt wieder, wenn „nur noch nicht gekonnte“ aktiv ist.</div>`;
     $('#check').textContent='Weiter';$('#idk').textContent='Erklärung nochmal';$('#skip').hidden=true}
   explain(q);
@@ -278,7 +295,7 @@ function check(){
   else if(q.type==='match'){const vals=[...document.querySelectorAll('#ans select')].map(s=>s.value);if(vals.some(v=>!v))return;ok=vals.every((v,i)=>v===q.pairs[i][1]);sol=q.pairs.map(p=>`${p[0]} = ${p[1]}`).join(' · ');
     document.querySelectorAll('#ans select').forEach((s,i)=>s.style.borderColor=s.value===q.pairs[i][1]?'var(--ok)':'var(--bad)');}
   answered=true;
-  const st=S.stats[q.id]||{ok:0,bad:0};st[ok?'ok':'bad']++;st.last=ok;S.stats[q.id]=st;save();
+  const st=S.stats[sk(q)]||{ok:0,bad:0};st[ok?'ok':'bad']++;st.last=ok;S.stats[sk(q)]=st;save();
   const src=V.sources[q.src]||{};
   $('#fb').innerHTML=`<div class="fb${ok?'':' no'}"><b>${ok?'Richtig.':'Nicht richtig.'}</b> ${ok?'':`Lösung: ${esc(sol)}. `}${esc(q.explain)}
   <div class="src">Quelle: <a href="${esc(src.url||'#')}" target="_blank" rel="noopener">${esc(src.title||q.src)}</a>, S. ${esc(q.page)} · <span class="badge ${q.status==='belegt'?'b-ok':'b-un'}">${q.status}</span></div></div>`;
@@ -298,8 +315,10 @@ if(V){
   initCfg();
   $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
   $('#lvl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.level=+b.dataset.l;save();renderCfg()});
-  $('#veh').addEventListener('change',e=>{V=VS.find(v=>v.id===e.target.value);S.cfg={};initCfg();save();renderCfg()});
-  $('#presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=V.presets.find(x=>x.id===b.dataset.p);S.cfg={fuel:p.fuel,engine:p.engine,gearbox:p.gearbox};save();renderCfg()});
+  $('#garage').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.f){S.fav=b.dataset.f;save();renderCfg();return}
+    if(b.dataset.v){V=VS.find(v=>v.id===b.dataset.v)||V;initCfg();S.qsys=null;save();renderCfg()}});
+  $('#presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=V.presets.find(x=>x.id===b.dataset.p);setCfg({fuel:p.fuel,engine:p.engine,gearbox:p.gearbox});save();renderCfg()});
   $('#fuel').addEventListener('change',e=>{S.cfg.fuel=e.target.value;save();renderCfg()});
   $('#eng').addEventListener('change',e=>{S.cfg.engine=e.target.value;save();renderCfg()});
   $('#gb').addEventListener('change',e=>{S.cfg.gearbox=e.target.value;save();renderCfg()});
@@ -321,11 +340,12 @@ if(V){
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden)closeDlg()});
   let armed=false;
   $('#reset').addEventListener('click',()=>{
-    if(!armed){armed=true;$('#resetnote').textContent='Nochmal tippen, um wirklich alle Ergebnisse zu löschen.';return}
-    armed=false;S.stats={};save();$('#resetnote').textContent='Fortschritt gelöscht.';renderCov();
+    if(!armed){armed=true;$('#resetnote').textContent='Nochmal tippen, um alle Ergebnisse für dieses Fahrzeug zu löschen.';return}
+    armed=false;for(const k of Object.keys(S.stats))if(k.startsWith(V.id+':'))delete S.stats[k];save();$('#resetnote').textContent='Fortschritt für dieses Fahrzeug gelöscht.';renderCov();
   });
   show(['start','quiz','cov'].includes(S.view)?S.view:'start');
 }
+});
 if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 }
 </script>
